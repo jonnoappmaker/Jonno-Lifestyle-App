@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Four Pillars — Family Rhythm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .soft-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .pillar-glow {
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+    .animate-breathe {
+      animation: gentlePulse 6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-emerald-100">
+
+  <div id="app" class="max-w-xl mx-auto px-4 pt-5 space-y-5"></div>
+
+  <!-- Distraction-Free Mindfulness Modal (Guided Audio + Vetted YouTube Embed) -->
+  <div id="mindfulnessModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-teal-600">Stillness &amp; Relaxation</span>
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-800">5-Minute Yoga Nidra</h3>
+        </div>
+        <button onclick="closeMindfulnessModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-semibold">✕</button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl text-xs font-medium">
+        <button id="tabGuided" onclick="switchMindfulnessTab('guided')" class="py-2 rounded-lg bg-white text-slate-800 shadow-sm">Guided Voice &amp; Pauses</button>
+        <button id="tabEmbed" onclick="switchMindfulnessTab('embed')" class="py-2 rounded-lg text-slate-500 hover:text-slate-700">Saved Vetted Video</button>
+      </div>
+
+      <!-- Guided Voice Player -->
+      <div id="panelGuided" class="space-y-4">
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <span class="text-xs font-medium text-slate-600">Session Type</span>
+          <select id="sessionTypeSelect" onchange="resetGuidedSession()" class="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none">
+            <option value="nidra">Yoga Nidra Body Scan (5m)</option>
+            <option value="breath">Box Breathwork (3m)</option>
+            <option value="kids">Kids Cloud Stillness (2m)</option>
+          </select>
+        </div>
+
+        <div class="bg-teal-50/70 border border-teal-100 rounded-2xl p-5 text-center space-y-3">
+          <div id="guidedCueText" class="text-sm leading-relaxed text-slate-700 font-medium min-h-[4.5rem] flex items-center justify-center">
+            Settle somewhere comfortable. Press Start when you're ready for paced voice cues with quiet breathing pauses.
+          </div>
+          <div id="guidedTimerDisplay" class="text-2xl font-bold tracking-tight text-teal-700 tabular-nums">05:00</div>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btnStartGuided" onclick="toggleGuidedSession()" class="flex-1 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition">
+            Start Session
+          </button>
+          <button onclick="completeMindfulnessFromModal()" class="px-4 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-sm border border-emerald-200 transition">
+            Log Complete ✓
+          </button>
+        </div>
+      </div>
+
+      <!-- Distraction-Free YouTube Embed Panel -->
+      <div id="panelEmbed" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">Plays in a distraction-free modal—no recommendations, comments, or rabbit holes.</p>
+        <div class="flex gap-2">
+          <input id="ytUrlInput" type="text" placeholder="Paste vetted YouTube link or ID..." class="flex-1 text-xs border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-teal-500" />
+          <button onclick="saveCustomYoutube()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">Load</button>
+        </div>
+        <div class="aspect-video w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+          <iframe id="ytFrame" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/M0u9GST_j3s?rel=0&modestbranding=1" title="Guided Stillness" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+        <button onclick="completeMindfulnessFromModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+          Finish &amp; Check Off Stillness ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hard Day Gratitude Recall Modal -->
+  <div id="hardDayModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-amber-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">Memory Jar • Quiet Reminder</span>
+        <button onclick="closeHardDayModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-semibold">✕</button>
+      </div>
+      <h3 class="text-lg font-bold text-slate-800">Good things you noticed before</h3>
+      <p class="text-xs text-slate-500 leading-relaxed">No pressure to fix anything right now—just a quick look back at ordinary moments that mattered.</p>
+      <div id="hardDayMemoriesList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+      <button onclick="closeHardDayModal()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition">
+        Back to Today
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // --- Default State & Profiles (Parent-Device Co-Pilot Switcher, No PINs) ---
+    const TODAY_KEY = new Date().toISOString().slice(0, 10);
+
+    const DEFAULT_PROFILES = [
+      {
+        id: 'jonno',
+        name: 'Jonno',
+        role: 'Parent',
+        accent: '#059669',
+        pillars: {
+          diet: { title: 'Real Food & Ferments', subtitle: 'Morning kefir & sourdough starter check', metricLabel: 'Ferments / whole food meals' },
+          exercise: { title: 'Daily Movement', subtitle: 'Dumbbells, mobility, or dog walk', metricLabel: 'Active minutes' },
+          sleep: { title: 'Evening Wind-Down', subtitle: 'Screens off & steady bedtime rhythm', metricLabel: 'Wind-down mins' },
+          relaxation: { title: 'Stillness & Yoga Nidra', subtitle: '5-min guided reset or breathwork', metricLabel: 'Mindfulness mins' }
+        }
+      },
+      {
+        id: 'wife',
+        name: 'Partner',
+        role: 'Parent',
+        accent: '#0D9488',
+        pillars: {
+          diet: { title: 'Nourishing Real Food', subtitle: 'Kefir, hydration & home-cooked fuel', metricLabel: 'Whole food check' },
+          exercise: { title: 'Daily Movement', subtitle: 'Walk, stretch, or workout', metricLabel: 'Active minutes' },
+          sleep: { title: 'Restful Sleep Rhythm', subtitle: 'Consistent lights-out wind-down', metricLabel: 'Wind-down mins' },
+          relaxation: { title: 'Mindful Pause', subtitle: '5-min Yoga Nidra or quiet breath', metricLabel: 'Mindfulness mins' }
+        }
+      },
+      {
+        id: 'daughter1',
+        name: 'Big Sister (6)',
+        role: 'Co-Piloted',
+        accent: '#D97706',
+        pillars: {
+          diet: { title: 'Tummy Bugs & Real Food', subtitle: 'Kefir sip & rainbow real food', metricLabel: 'Healthy tries' },
+          exercise: { title: 'Outdoor Play & Stretch', subtitle: 'Running, dancing, or animal yoga', metricLabel: 'Play minutes' },
+          sleep: { title: 'Cosy Bedtime Story', subtitle: 'Teeth brushed & quiet story time', metricLabel: 'Story mins' },
+          relaxation: { title: 'Cloud Breathing', subtitle: '2-minute calm belly breaths together', metricLabel: 'Calm minutes' }
+        }
+      },
+      {
+        id: 'daughter2',
+        name: 'Little Sister (1)',
+        role: 'Co-Piloted',
+        accent: '#E11D48',
+        pillars: {
+          diet: { title: 'Real Food Explorer', subtitle: 'Live yogurt & whole-food finger foods', metricLabel: 'Meals enjoyed' },
+          exercise: { title: 'Tumble & Wiggle', subtitle: 'Active floor play & fresh air walk', metricLabel: 'Outdoor mins' },
+          sleep: { title: 'Nap & Bedtime Rhythm', subtitle: 'Calm lullaby & cosy sleep', metricLabel: 'Rest check' },
+          relaxation: { title: 'Quiet Cuddle & Song', subtitle: 'Slow breathing & gentle stillness', metricLabel: 'Calm minutes' }
+        }
+      }
+    ];
+
+    const SEED_MEMORIES = [
+      { date: '2026-12-06', profile: 'Jonno', text: 'Warm sourdough out of the Dutch oven while the kitchen smelled incredible.' },
+      { date: '2026-12-08', profile: 'Jonno', text: 'Rusty trotting happily through the frost on the morning field walk.' },
+      { date: '2026-12-10', profile: 'Jonno', text: 'Both girls giggling together over bedtime story voices.' }
+    ];
+
+    function loadState() {
+      const saved = localStorage.getItem('four_pillars_v1');
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return {
+        activeProfileId: 'jonno',
+        profiles: DEFAULT_PROFILES,
+        logs: {}, // keyed by `${profileId}_${date}`
+        memories: SEED_MEMORIES,
+        savedYoutubeId: 'M0u9GST_j3s'
+      };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem('four_pillars_v1', JSON.stringify(state));
+    }
+
+    function getDayLog(profileId = state.activeProfileId, dateKey = TODAY_KEY) {
+      const key = `${profileId}_${dateKey}`;
+      if (!state.logs[key]) {
+        state.logs[key] = {
+          diet: false,
+          exercise: false,
+          sleep: false,
+          relaxation: false,
+          exerciseMins: 0,
+          relaxationMins: 0,
+          gratitude: ['', '', '', ''],
+          socialMediaMins: 0
+        };
+      }
+      return state.logs[key];
+    }
+
+    function getWeeklyBonusStats(profileId) {
+      let activeDays = 0;
+      let totalMoveMins = 0;
+      let totalMindfulMins = 0;
+      const now = new Date();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const k = `${profileId}_${d.toISOString().slice(0, 10)}`;
+        const entry = state.logs[k];
+        if (entry) {
+          const count = ['diet', 'exercise', 'sleep', 'relaxation'].filter(p => entry[p]).length;
+          if (count > 0) activeDays++;
+          totalMoveMins += Number(entry.exerciseMins || 0);
+          totalMindfulMins += Number(entry.relaxationMins || 0);
+        }
+      }
+      return { activeDays, totalMoveMins, totalMindfulMins };
+    }
+
+    // --- Actions ---
+    function switchProfile(id) {
+      state.activeProfileId = id;
+      saveState();
+      render();
+    }
+
+    function togglePillar(pillarKey) {
+      const log = getDayLog();
+      log[pillarKey] = !log[pillarKey];
+      if (pillarKey === 'relaxation' && log.relaxation && log.relaxationMins === 0) {
+        log.relaxationMins = 5;
+      }
+      if (pillarKey === 'exercise' && log.exercise && log.exerciseMins === 0) {
+        log.exerciseMins = 20;
+      }
+      saveState();
+      render();
+    }
+
+    function updateMetric(field, delta) {
+      const log = getDayLog();
+      log[field] = Math.max(0, Number(log[field] || 0) + delta);
+      if (field === 'exerciseMins' && log.exerciseMins > 0) log.exercise = true;
+      if (field === 'relaxationMins' && log.relaxationMins > 0) log.relaxation = true;
+      saveState();
+      render();
+    }
+
+    function updateGratitude(index, value) {
+      const log = getDayLog();
+      log.gratitude[index] = value;
+      saveState();
+    }
+
+    function archiveGratitudeToJar(index) {
+      const log = getDayLog();
+      const text = (log.gratitude[index] || '').trim();
+      if (!text) return;
+      const profile = state.profiles.find(p => p.id === state.activeProfileId);
+      const exists = state.memories.some(m => m.text === text && m.date === TODAY_KEY);
+      if (!exists) {
+        state.memories.unshift({
+          date: TODAY_KEY,
+          profile: profile ? profile.name : 'Family',
+          text
+        });
+        saveState();
+        render();
+      }
+    }
+
+    function adjustSocialMins(delta) {
+      const log = getDayLog();
+      log.socialMediaMins = Math.max(0, Number(log.socialMediaMins || 0) + delta);
+      saveState();
+      render();
+    }
+
+    // --- Guided Mindfulness Player (Web Speech API + Timed Silent Intervals) ---
+    const SCRIPTS = {
+      nidra: {
+        title: '5-Minute Yoga Nidra Body Scan',
+        duration: 300,
+        steps: [
+          { speak: 'Let your shoulders drop away from your ears. Feel the weight of your body supported.', pauseMs: 12000 },
+          { speak: 'Bring gentle awareness to your jaw, softening your tongue and forehead.', pauseMs: 14000 },
+          { speak: 'Notice the natural rise and fall of your breath without trying to change it.', pauseMs: 18000 },
+          { speak: 'Let your hands, arms, and legs feel heavy and completely at ease.', pauseMs: 20000 },
+          { speak: 'Rest in quiet stillness for a few slow breaths.', pauseMs: 25000 }
+        ]
+      },
+      breath: {
+        title: '3-Minute Calm Box Breathwork',
+        duration: 180,
+        steps: [
+          { speak: 'Breathe in slowly through your nose for four.', pauseMs: 4500 },
+          { speak: 'Hold gently at the top.', pauseMs: 4000 },
+          { speak: 'Exhale smoothly and slowly for four.', pauseMs: 4500 },
+          { speak: 'Rest empty and calm before the next breath.', pauseMs: 4000 }
+        ]
+      },
+      kids: {
+        title: '2-Minute Cloud Stillness (Co-Pilot)',
+        duration: 120,
+        steps: [
+          { speak: 'Pretend you are floating on a soft, warm cloud in a big blue sky.', pauseMs: 10000 },
+          { speak: 'Put one hand on your tummy and feel it rise like a balloon as you breathe in.', pauseMs: 10000 },
+          { speak: 'Blow the air out slowly like cooling down hot cocoa.', pauseMs: 10000 }
+        ]
+      }
+    };
+
+    let guidedRunning = false;
+    let guidedTimerId = null;
+    let guidedStepTimeout = null;
+    let guidedRemaining = 300;
+    let guidedStepIdx = 0;
+
+    function openMindfulnessModal() {
+      document.getElementById('mindfulnessModal').classList.remove('hidden');
+      const frame = document.getElementById('ytFrame');
+      if (state.savedYoutubeId) {
+        frame.src = `https://www.youtube-nocookie.com/embed/${state.savedYoutubeId}?rel=0&modestbranding=1`;
+      }
+      resetGuidedSession();
+    }
+
+    function closeMindfulnessModal() {
+      stopGuidedSession();
+      document.getElementById('mindfulnessModal').classList.add('hidden');
+    }
+
+    function switchMindfulnessTab(tab) {
+      const isGuided = tab === 'guided';
+      document.getElementById('panelGuided').classList.toggle('hidden', !isGuided);
+      document.getElementById('panelEmbed').classList.toggle('hidden', isGuided);
+      document.getElementById('tabGuided').className = isGuided
+        ? 'py-2 rounded-lg bg-white text-slate-800 shadow-sm'
+        : 'py-2 rounded-lg text-slate-500 hover:text-slate-700';
+      document.getElementById('tabEmbed').className = !isGuided
+        ? 'py-2 rounded-lg bg-white text-slate-800 shadow-sm'
+        : 'py-2 rounded-lg text-slate-500 hover:text-slate-700';
+      if (!isGuided) stopGuidedSession();
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function resetGuidedSession() {
+      stopGuidedSession();
+      const key = document.getElementById('sessionTypeSelect').value;
+      const script = SCRIPTS[key];
+      guidedRemaining = script.duration;
+      guidedStepIdx = 0;
+      document.getElementById('modalTitle').textContent = script.title;
+      document.getElementById('guidedTimerDisplay').textContent = formatTime(guidedRemaining);
+      document.getElementById('guidedCueText').textContent = 'Settle somewhere comfortable. Press Start for paced voice cues with quiet silent intervals.';
+      document.getElementById('btnStartGuided').textContent = 'Start Session';
+    }
+
+    function stopGuidedSession() {
+      guidedRunning = false;
+      clearInterval(guidedTimerId);
+      clearTimeout(guidedStepTimeout);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function runGuidedStep() {
+      if (!guidedRunning) return;
+      const key = document.getElementById('sessionTypeSelect').value;
+      const steps = SCRIPTS[key].steps;
+      const step = steps[guidedStepIdx % steps.length];
+      document.getElementById('guidedCueText').textContent = step.speak;
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(step.speak);
+        utter.rate = 0.88;
+        utter.pitch = 0.96;
+        window.speechSynthesis.speak(utter);
+      }
+
+      guidedStepIdx++;
+      guidedStepTimeout = setTimeout(runGuidedStep, step.pauseMs);
+    }
+
+    function toggleGuidedSession() {
+      if (guidedRunning) {
+        stopGuidedSession();
+        document.getElementById('btnStartGuided').textContent = 'Resume Session';
+        return;
+      }
+      guidedRunning = true;
+      document.getElementById('btnStartGuided').textContent = 'Pause';
+      runGuidedStep();
+
+      guidedTimerId = setInterval(() => {
+        guidedRemaining--;
+        document.getElementById('guidedTimerDisplay').textContent = formatTime(Math.max(0, guidedRemaining));
+        if (guidedRemaining <= 0) {
+          completeMindfulnessFromModal();
+        }
+      }, 1000);
+    }
+
+    function completeMindfulnessFromModal() {
+      const key = document.getElementById('sessionTypeSelect').value;
+      const mins = Math.round(SCRIPTS[key].duration / 60) || 5;
+      const log = getDayLog();
+      log.relaxation = true;
+      log.relaxationMins = Number(log.relaxationMins || 0) + mins;
+      saveState();
+      closeMindfulnessModal();
+      render();
+    }
+
+    function saveCustomYoutube() {
+      const raw = document.getElementById('ytUrlInput').value.trim();
+      if (!raw) return;
+      let id = raw;
+      const match = raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      if (match) id = match[1];
+      state.savedYoutubeId = id;
+      saveState();
+      document.getElementById('ytFrame').src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`;
+    }
+
+    // --- Hard Day Recall Modal ---
+    function openHardDayModal() {
+      const list = document.getElementById('hardDayMemoriesList');
+      list.innerHTML = state.memories.map(m => `
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100 space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-medium text-amber-700">
+            <span>${m.profile}</span>
+            <span>${m.date}</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-snug">“${m.text}”</p>
+        </div>
+      `).join('');
+      document.getElementById('hardDayModal').classList.remove('hidden');
+    }
+
+    function closeHardDayModal() {
+      document.getElementById('hardDayModal').classList.add('hidden');
+    }
+
+    // --- Main Render ---
+    function render() {
+      const activeProfile = state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+      const log = getDayLog(activeProfile.id);
+      const weekly = getWeeklyBonusStats(activeProfile.id);
+
+      const completedCount = ['diet', 'exercise', 'sleep', 'relaxation'].filter(k => log[k]).length;
+      const progressPct = (completedCount / 4) * 100;
+
+      // Radial Equilibrium Glow sizing & warmth
+      const glowScale = 0.72 + (completedCount * 0.08);
+      const glowOpacity = 0.25 + (completedCount * 0.18);
+
+      // Honesty Box Balance (Mindfulness + Movement vs Social Media)
+      const positiveMins = Number(log.relaxationMins || 0) + Number(log.exerciseMins || 0);
+      const socialMins = Number(log.socialMediaMins || 0);
+      const netPositive = positiveMins >= socialMins && (positiveMins > 0 || socialMins === 0);
+
+      const formattedDate = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+
+      document.getElementById('app').innerHTML = `
+        <!-- Header & Parent-Device Profile Switcher -->
+        <header class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-400">${formattedDate}</p>
+              <h1 class="text-xl font-bold tracking-tight text-slate-800">Four Pillars</h1>
+            </div>
+            <span class="text-xs font-medium px-3 py-1 rounded-full bg-slate-200/70 text-slate-600">
+              ${activeProfile.role === 'Co-Piloted' ? 'Co-Pilot Mode' : 'Daily Rhythm'}
+            </span>
+          </div>
+
+          <!-- Zero-PIN Instant Switcher -->
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${state.profiles.map(p => {
+              const isSelected = p.id === activeProfile.id;
+              return `
+                <button onclick="switchProfile('${p.id}')"
+                  class="px-3.5 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition border ${
+                    isSelected
+                      ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }">
+                  ${p.name}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </header>
+
+        <!-- Radial Equilibrium Glow Card -->
+        <section class="soft-card rounded-3xl p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between gap-4">
+            <div class="space-y-1.5 z-10">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Today's Equilibrium</span>
+              <h2 class="text-2xl font-bold text-slate-800">${completedCount} of 4 Pillars</h2>
+              <p class="text-xs text-slate-500 max-w-[230px] leading-relaxed">
+                ${completedCount === 4
+                  ? 'All four pillars grounded today. Calm, steady rhythm.'
+                  : 'Simple daily anchors—no streak guilt, just today.'}
+              </p>
+              <div class="pt-1 flex items-center gap-3 text-[11px] font-medium text-slate-500">
+                <span>Weekly Bonus: <strong class="text-slate-700">${weekly.activeDays}/7 days</strong></span>
+                <span>•</span>
+                <span><strong class="text-slate-700">${weekly.totalMoveMins + weekly.totalMindfulMins}m</strong> invested</span>
+              </div>
+            </div>
+
+            <!-- Solar-Flow Inspired Radial Equilibrium Orb -->
+            <div class="relative w-28 h-28 flex items-center justify-center shrink-0">
+              <div class="pillar-glow absolute inset-0 rounded-full blur-xl"
+                style="background: radial-gradient(circle, #34D399 0%, #2DD4BF 55%, transparent 75%); transform: scale(${glowScale}); opacity: ${glowOpacity};">
+              </div>
+              <div class="relative w-22 h-22 w-[86px] h-[86px] rounded-full bg-white border border-slate-200/80 shadow-inner flex flex-col items-center justify-center animate-breathe">
+                <span class="text-lg font-bold text-slate-800">${Math.round(progressPct)}%</span>
+                <span class="text-[10px] font-medium text-slate-400">Balanced</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- The Four Non-Negotiable Daily Pillars (Binary Hero Check-Offs + Optional Lightweight Metrics) -->
+        <section class="space-y-2.5">
+          ${[
+            { key: 'diet', icon: '🥣', color: 'emerald', metricField: null },
+            { key: 'exercise', icon: '🌿', color: 'sky', metricField: 'exerciseMins' },
+            { key: 'sleep', icon: '🌙', color: 'indigo', metricField: null },
+            { key: 'relaxation', icon: '🧘', color: 'teal', metricField: 'relaxationMins', hasPlayer: true }
+          ].map(item => {
+            const pData = activeProfile.pillars[item.key];
+            const done = log[item.key];
+            return `
+              <div class="soft-card rounded-2xl p-4 transition ${done ? 'bg-emerald-50/40 border-emerald-200' : ''}">
+                <div class="flex items-center justify-between gap-3">
+                  <button onclick="togglePillar('${item.key}')" class="flex items-center gap-3.5 text-left flex-1">
+                    <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-lg transition ${
+                      done ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700'
+                    }">
+                      ${done ? '✓' : item.icon}
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold ${done ? 'text-emerald-950' : 'text-slate-800'}">${pData.title}</h3>
+                      <p class="text-xs text-slate-500">${pData.subtitle}</p>
+                    </div>
+                  </button>
+
+                  ${item.hasPlayer ? `
+                    <button onclick="openMindfulnessModal()" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-semibold transition shrink-0">
+                      Guided Session
+                    </button>
+                  ` : ''}
+                </div>
+
+                ${item.metricField ? `
+                  <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Optional weekly bonus (${pData.metricLabel})</span>
+                    <div class="flex items-center gap-2">
+                      <button onclick="updateMetric('${item.metricField}', -5)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">−</button>
+                      <span class="font-semibold text-slate-700 w-11 text-center tabular-nums">${log[item.metricField] || 0}m</span>
+                      <button onclick="updateMetric('${item.metricField}', 5)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">+</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <!-- Gratitude Practice: Three Bays + Optional 4th Bay + Hard Day Recall -->
+        <section class="soft-card rounded-3xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">Morning &amp; Evening Anchor</span>
+              <h2 class="text-base font-bold text-slate-800">Three Gratitude Bays</h2>
+            </div>
+            <button onclick="openHardDayModal()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+              I'm having a hard day
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            ${[0, 1, 2, 3].map(idx => {
+              const isExtra = idx === 3;
+              const val = log.gratitude[idx] || '';
+              return `
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                    isExtra ? 'bg-slate-100 text-slate-400' : 'bg-amber-100 text-amber-800'
+                  }">
+                    ${isExtra ? '+' : idx + 1}
+                  </span>
+                  <input
+                    type="text"
+                    value="${val.replace(/"/g, '&quot;')}"
+                    oninput="updateGratitude(${idx}, this.value)"
+                    placeholder="${isExtra ? 'Optional extra joy...' : 'Something good today...'}"
+                    class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-amber-400"
+                  />
+                  <button onclick="archiveGratitudeToJar(${idx})" title="Save to Memory Jar" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-500 hover:text-amber-800 text-[11px] font-semibold transition">
+                    Jar
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Mindful Screen-Time "Honesty Box" -->
+        <section class="soft-card rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Digital Awareness</span>
+              <h2 class="text-base font-bold text-slate-800">Screen-Time Honesty Box</h2>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${
+              netPositive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
+            }">
+              ${netPositive ? 'Net-Positive Balance' : 'Notice & Reset'}
+            </span>
+          </div>
+
+          <p class="text-xs text-slate-500 leading-relaxed">
+            A quick, honest check-in on scrolling or distracting apps today compared against time spent on stillness and movement.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="text-[11px] font-medium text-slate-500 block">Distracting Apps (Manual)</span>
+              <div class="flex items-center justify-between">
+                <button onclick="adjustSocialMins(-5)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-slate-600">−</button>
+                <span class="text-base font-bold text-slate-800 tabular-nums">${socialMins}m</span>
+                <button onclick="adjustSocialMins(5)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-slate-600">+</button>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-100 flex flex-col justify-between">
+              <span class="text-[11px] font-medium text-emerald-800">Stillness &amp; Movement</span>
+              <div class="flex items-baseline justify-between">
+                <span class="text-base font-bold text-emerald-700 tabular-nums">${positiveMins}m</span>
+                <span class="text-[11px] text-emerald-600 font-medium">${positiveMins >= socialMins ? 'Ahead ✓' : `${socialMins - positiveMins}m behind`}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
