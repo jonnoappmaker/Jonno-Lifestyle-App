@@ -142,27 +142,23 @@
       display: block;
     }
 
-    /* Clean Pillar Labels */
+    /* Unringed Pillar Corner Labels */
     .pillar-corner {
       position: absolute;
       display: flex;
       align-items: center;
       gap: 6px;
       pointer-events: none;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(230, 226, 216, 0.88);
-      border-radius: 999px;
-      padding: 5px 11px;
-      box-shadow: 0 2px 10px rgba(39, 42, 41, 0.03);
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text);
+      letter-spacing: -0.01em;
     }
 
-    .pillar-corner.tl { top: 8px; left: 4px; }
-    .pillar-corner.tr { top: 8px; right: 4px; }
-    .pillar-corner.bl { bottom: 8px; left: 4px; }
-    .pillar-corner.br { bottom: 8px; right: 4px; }
+    .pillar-corner.tl { top: 8px; left: 6px; }
+    .pillar-corner.tr { top: 8px; right: 6px; }
+    .pillar-corner.bl { bottom: 8px; left: 6px; }
+    .pillar-corner.br { bottom: 8px; right: 6px; }
 
     .corner-dot {
       width: 7px;
@@ -206,47 +202,84 @@
       letter-spacing: 0.04em;
     }
 
-    /* Morning Gratitude Recap */
-    .recap-box {
-      background: #F9ECF2;
-      border: 1px solid #EAD4DF;
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+    /* Translucent Floating Morning Gratitude Echo Popup */
+    .echo-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 78px 18px 24px;
+      background: rgba(250, 249, 246, 0.14);
+      cursor: pointer;
+      opacity: 1;
+      transition: opacity 0.35s ease;
     }
 
-    .recap-header {
+    .echo-popup-backdrop.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .echo-popup-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 189, 208, 0.85);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 12px 34px rgba(125, 68, 94, 0.12);
+      text-align: left;
+    }
+
+    .echo-popup-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 6px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    .recap-title {
-      font-size: 0.82rem;
+    .echo-popup-title {
+      font-size: 0.84rem;
       font-weight: 700;
       color: #7D445E;
     }
 
-    .clear-recap-btn {
-      border: none;
-      background: #FFFFFF;
-      color: #7D445E;
-      font-size: 0.75rem;
+    .echo-popup-hint {
+      font-size: 0.72rem;
       font-weight: 600;
-      padding: 4px 10px;
+      color: #8F5A72;
+      background: rgba(249, 236, 242, 0.85);
+      padding: 3px 9px;
       border-radius: 999px;
-      cursor: pointer;
-      border: 1px solid #DFC3D1;
     }
 
-    .recap-list {
+    .echo-popup-list {
       list-style: none;
-      font-size: 0.85rem;
-      color: #4D2C3B;
+      font-size: 0.88rem;
+      color: #3D2330;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
+    }
+
+    .echo-popup-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .echo-popup-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--wellbeing);
+      margin-top: 7px;
+      flex-shrink: 0;
     }
 
     /* Habit & Check Pills */
@@ -291,7 +324,7 @@
       color: #7A3254;
     }
 
-    /* Movement Box: Step 1 (Duration) -> Step 2 (6 Presets or Bespoke) -> Logged Evidence */
+    /* Shared Two-Step Time & Preset Grid (Activity & Wellbeing) */
     .step-label {
       font-size: 0.76rem;
       font-weight: 700;
@@ -328,6 +361,12 @@
       color: #9C460B;
     }
 
+    .dur-btn.active-wellbeing {
+      background: var(--wellbeing-bg);
+      border-color: var(--wellbeing);
+      color: #7A3254;
+    }
+
     .custom-mins-wrap {
       display: none;
       margin-bottom: 12px;
@@ -337,21 +376,21 @@
       display: block;
     }
 
-    .preset-grid-6 {
+    .preset-grid-4 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
     }
 
     .preset-btn {
+      position: relative;
       border: 1.5px solid var(--border);
       background: var(--bg);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       text-align: left;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.18s ease;
     }
 
     .preset-btn:hover {
@@ -360,8 +399,26 @@
 
     .preset-btn:active {
       transform: scale(0.98);
+    }
+
+    .preset-btn.lit-activity {
       background: var(--activity-bg);
       border-color: var(--activity);
+      box-shadow: 0 3px 12px rgba(232, 116, 36, 0.12);
+    }
+
+    .preset-btn.lit-activity .preset-name {
+      color: #873B07;
+    }
+
+    .preset-btn.lit-wellbeing {
+      background: var(--wellbeing-bg);
+      border-color: var(--wellbeing);
+      box-shadow: 0 3px 12px rgba(200, 86, 140, 0.12);
+    }
+
+    .preset-btn.lit-wellbeing .preset-name {
+      color: #7A3254;
     }
 
     .preset-name {
@@ -378,6 +435,37 @@
       margin-top: 2px;
     }
 
+    /* Hovering Translucent Duration Pill over Illuminated Preset */
+    .floating-time-pill {
+      position: absolute;
+      top: -9px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(232, 116, 36, 0.55);
+      color: #9C460B;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(232, 116, 36, 0.14);
+      pointer-events: none;
+    }
+
+    .floating-time-pill.wellbeing-pill {
+      border-color: rgba(200, 86, 140, 0.55);
+      color: #7A3254;
+      box-shadow: 0 3px 10px rgba(200, 86, 140, 0.14);
+    }
+
+    /* Consistent Custom Input + Logged Chips Footer Across All 4 Pillar Boxes */
+    .pillar-custom-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
     .custom-row {
       display: flex;
       gap: 8px;
@@ -390,7 +478,7 @@
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--bg);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text);
       font-family: inherit;
       transition: border-color 0.2s ease, background 0.2s ease;
@@ -430,43 +518,58 @@
       cursor: pointer;
     }
 
-    /* Logged Activity Evidence Chips at Bottom of Movement Card */
-    .logged-evidence-box {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: none;
-    }
-
-    .logged-evidence-box.has-items {
-      display: block;
-    }
-
-    .evidence-chips {
+    .custom-chips-row {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
+      margin-top: 9px;
     }
 
-    .evidence-chip {
+    .custom-chips-row:empty {
+      display: none;
+    }
+
+    .custom-chip {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background: var(--activity-bg);
-      border: 1px solid #F0C9AE;
-      color: #7D390B;
-      font-size: 0.8rem;
+      gap: 6px;
+      font-size: 0.79rem;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
+      border: 1px solid var(--border);
     }
 
-    .evidence-remove {
-      border: none;
-      background: rgba(125, 57, 11, 0.12);
+    .custom-chip.chip-sleep {
+      background: var(--sleep-bg);
+      border-color: #C5CEF2;
+      color: #2E3F85;
+    }
+
+    .custom-chip.chip-nutrition {
+      background: var(--nutrition-bg);
+      border-color: #BBE2D0;
+      color: #216143;
+    }
+
+    .custom-chip.chip-activity {
+      background: var(--activity-bg);
+      border-color: #F0C9AE;
       color: #7D390B;
-      width: 18px;
-      height: 18px;
+    }
+
+    .custom-chip.chip-wellbeing {
+      background: var(--wellbeing-bg);
+      border-color: #E7C2D4;
+      color: #7A3254;
+    }
+
+    .chip-remove {
+      border: none;
+      background: rgba(0, 0, 0, 0.08);
+      color: inherit;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       font-size: 0.72rem;
       font-weight: 700;
@@ -509,6 +612,7 @@
     .bay-num.lit {
       background: var(--wellbeing);
       color: #fff;
+      box-shadow: 0 0 10px rgba(200, 86, 140, 0.45);
     }
 
     .gratitude-actions {
@@ -518,14 +622,11 @@
       margin-top: 8px;
     }
 
-    /* Sleep Wind-Down & Simulate Tomorrow */
+    /* Evening Sleep Wind-Down Card */
     .sleep-footer {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
     }
 
     .pledge-btn {
@@ -567,43 +668,41 @@
       margin-top: 10px;
     }
 
-    /* In-Place Floating Radial Glow Overlay */
+    /* Large Upward-Drifting Radial Glow Overlay (No Scrolling) */
     .overlay-glow-stage {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 9990;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       opacity: 0;
-      transition: opacity 0.95s ease-in-out;
-    }
-
-    .overlay-glow-stage.visible {
-      opacity: 1;
+      will-change: opacity;
     }
 
     .overlay-glow-card {
-      width: 280px;
-      height: 260px;
+      position: fixed;
+      left: 50%;
+      top: 56%;
+      width: 360px;
+      height: 340px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.88) 0%, rgba(250, 249, 246, 0.72) 55%, rgba(250, 249, 246, 0) 78%);
+      transform: translate(-50%, -50%) scale(1.12);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(250, 249, 246, 0.36) 54%, rgba(250, 249, 246, 0) 76%);
       display: flex;
       align-items: center;
       justify-content: center;
+      will-change: transform, top;
     }
 
     #overlayCanvas {
-      width: 260px;
-      height: 240px;
+      width: 350px;
+      height: 330px;
       display: block;
     }
 
     .floating-glow {
       position: fixed;
-      width: 140px;
-      height: 140px;
+      width: 150px;
+      height: 150px;
       border-radius: 50%;
       pointer-events: none;
       z-index: 9999;
@@ -618,7 +717,7 @@
       position: fixed;
       inset: 0;
       background: rgba(39, 42, 41, 0.42);
-      z-index: 1000;
+      z-index: 10000;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -717,25 +816,45 @@
       </div>
     </section>
 
-    <!-- Morning Gratitude Echo Recap -->
-    <div class="recap-box" id="morningRecapBox" style="display:none;">
-      <div class="recap-header">
-        <span class="recap-title">Yesterday's Evening Gratitude Echo</span>
-        <button class="clear-recap-btn" onclick="clearMorningRecap()">Clear for tonight</button>
+    <!-- 1. First Card of the Day: Morning Reflection (Sleep Pillar) -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">Morning Reflection</div>
+        <span class="pillar-tag" style="background:var(--sleep-bg);color:var(--sleep);">Sleep</span>
       </div>
-      <ul class="recap-list" id="morningRecapList"></ul>
-    </div>
+      <div class="pill-grid" id="sleepMorningPills"></div>
 
-    <!-- Pillar 1: Nutrition & Whole Food -->
+      <div class="pillar-custom-section">
+        <div class="custom-row">
+          <input type="text" id="customSleepInput" class="input-field"
+                 placeholder="Add custom sleep note (e.g. Dreamt vividly)"
+                 onkeydown="if(event.key==='Enter') addCustomSleep(this.nextElementSibling)" />
+          <button class="btn-primary" onclick="addCustomSleep(this)">Log</button>
+        </div>
+        <div class="custom-chips-row" id="customSleepChips"></div>
+      </div>
+    </section>
+
+    <!-- 2. Whole Food & Ferments (Nutrition Pillar) -->
     <section class="card">
       <div class="card-header">
         <div class="card-title">Whole Food &amp; Ferments</div>
         <span class="pillar-tag" style="background:var(--nutrition-bg);color:var(--nutrition);">Nutrition</span>
       </div>
       <div class="pill-grid" id="nutritionPills"></div>
+
+      <div class="pillar-custom-section">
+        <div class="custom-row">
+          <input type="text" id="customNutritionInput" class="input-field"
+                 placeholder="Add custom food/ferment (e.g. Bone broth)"
+                 onkeydown="if(event.key==='Enter') addCustomNutrition(this.nextElementSibling)" />
+          <button class="btn-primary" onclick="addCustomNutrition(this)">Log</button>
+        </div>
+        <div class="custom-chips-row" id="customNutritionChips"></div>
+      </div>
     </section>
 
-    <!-- Pillar 2: Physical Activity (Time Selector -> 6 Presets or Bespoke One-Off -> Logged Evidence) -->
+    <!-- 3. Movement & Outdoors (4 Presets + Hovering Duration + Custom Log) -->
     <section class="card">
       <div class="card-header">
         <div class="card-title">Movement &amp; Outdoors</div>
@@ -755,35 +874,53 @@
       </div>
 
       <span class="step-label">2. Allocate workout or activity</span>
-      <div class="preset-grid-6" id="activityPresets"></div>
+      <div class="preset-grid-4" id="activityPresets"></div>
 
-      <div class="custom-row">
-        <input type="text" id="bespokeActivityInput" class="input-field"
-               placeholder="Or one-off activity (e.g. Stacking firewood)"
-               onkeydown="if(event.key==='Enter') logBespokeActivity(this.nextElementSibling)" />
-        <button class="btn-primary" onclick="logBespokeActivity(this)">Log</button>
-      </div>
-
-      <div class="logged-evidence-box" id="loggedEvidenceBox">
-        <span class="step-label" style="margin-bottom:6px;">Today's Movement</span>
-        <div class="evidence-chips" id="loggedEvidenceChips"></div>
+      <div class="pillar-custom-section">
+        <div class="custom-row">
+          <input type="text" id="bespokeActivityInput" class="input-field"
+                 placeholder="Add custom activity (e.g. Stacking firewood)"
+                 onkeydown="if(event.key==='Enter') logBespokeActivity(this.nextElementSibling)" />
+          <button class="btn-primary" onclick="logBespokeActivity(this)">Log</button>
+        </div>
+        <div class="custom-chips-row" id="customActivityChips"></div>
       </div>
     </section>
 
-    <!-- Pillar 3: Mindfulness & Breathwork -->
+    <!-- 4. Stillness & Yoga Nidra (Time Selector + 4 Presets + Hovering Duration + Custom Log) -->
     <section class="card">
       <div class="card-header">
         <div class="card-title">Stillness &amp; Yoga Nidra</div>
         <span class="pillar-tag" style="background:var(--wellbeing-bg);color:var(--wellbeing);">Wellbeing</span>
       </div>
-      <div class="pill-grid">
-        <button class="action-pill" id="mind5Btn" onclick="toggleMindfulness(5, this)">Short Yoga Nidra</button>
-        <button class="action-pill" id="mind10Btn" onclick="toggleMindfulness(10, this)">Quiet Breathwork</button>
-        <button class="action-pill" id="mind20Btn" onclick="toggleMindfulness(20, this)">Deep Rest Session</button>
+
+      <span class="step-label">1. Choose time</span>
+      <div class="duration-row" id="wellbeingDurationButtons">
+        <button class="dur-btn active-wellbeing" data-dur="5" onclick="selectWellbeingDuration(5)">5 min</button>
+        <button class="dur-btn" data-dur="10" onclick="selectWellbeingDuration(10)">10 min</button>
+        <button class="dur-btn" data-dur="20" onclick="selectWellbeingDuration(20)">20 min</button>
+        <button class="dur-btn" data-dur="custom" onclick="selectWellbeingDuration('custom')">Custom</button>
+      </div>
+
+      <div class="custom-mins-wrap" id="customWellbeingMinsWrap">
+        <input type="number" id="customWellbeingMinsInput" class="input-field" placeholder="Enter minutes (e.g. 15)" min="1" max="300" value="15" />
+      </div>
+
+      <span class="step-label">2. Allocate stillness or wellbeing</span>
+      <div class="preset-grid-4" id="stillnessPresets"></div>
+
+      <div class="pillar-custom-section">
+        <div class="custom-row">
+          <input type="text" id="customWellbeingInput" class="input-field"
+                 placeholder="Add custom stillness (e.g. Reading in garden)"
+                 onkeydown="if(event.key==='Enter') addCustomWellbeing(this.nextElementSibling)" />
+          <button class="btn-primary" onclick="addCustomWellbeing(this)">Log</button>
+        </div>
+        <div class="custom-chips-row" id="customWellbeingChips"></div>
       </div>
     </section>
 
-    <!-- Evening Wind-Down: Three Bays Gratitude -->
+    <!-- 5. Evening Wind-Down: Three Bays Gratitude -->
     <section class="card">
       <div class="card-header">
         <div class="card-title">Evening Gratitude — Three Bays</div>
@@ -818,20 +955,7 @@
       </div>
     </section>
 
-    <!-- Pillar 4: Sleep & Wind-Down Pledge + Non-Destructive Tomorrow Preview -->
-    <section class="card">
-      <div class="card-header">
-        <div class="card-title">Morning Reflection &amp; Wind-Down</div>
-        <span class="pillar-tag" style="background:var(--sleep-bg);color:var(--sleep);">Sleep</span>
-      </div>
-      <div class="pill-grid" id="sleepMorningPills"></div>
-      <div class="sleep-footer">
-        <button class="pledge-btn" id="screensDownBtn" onclick="toggleScreensDown(this)">Screens Down Pledge (Tonight)</button>
-        <button class="sim-btn" id="simTomorrowBtn" onclick="toggleTomorrowPreview()">Simulate Tomorrow Morning</button>
-      </div>
-    </section>
-
-    <!-- Mindful Honesty Box -->
+    <!-- 6. Mindful Honesty Box -->
     <section class="card">
       <div class="card-header">
         <div class="card-title">Mindful Honesty Box</div>
@@ -845,12 +969,35 @@
         A calm, honest check-in—no guilt, just awareness.
       </div>
     </section>
+
+    <!-- 7. Final Card at Bottom: Evening Wind-Down & Screens Down Pledge -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">Evening Wind-Down</div>
+        <span class="pillar-tag" style="background:var(--sleep-bg);color:var(--sleep);">Sleep</span>
+      </div>
+      <div class="sleep-footer">
+        <button class="pledge-btn" id="screensDownBtn" onclick="toggleScreensDown(this)">Screens Down Pledge (Tonight)</button>
+        <button class="sim-btn" id="simTomorrowBtn" onclick="toggleTomorrowPreview()">Simulate Tomorrow Morning</button>
+      </div>
+    </section>
   </div>
 
-  <!-- Momentary Radial Glow Overlay -->
+  <!-- Translucent Floating Gratitude Echo Popup Over Morning Radial Flow -->
+  <div class="echo-popup-backdrop" id="echoPopupBackdrop" onclick="dismissGratitudeEcho()">
+    <div class="echo-popup-card">
+      <div class="echo-popup-head">
+        <span class="echo-popup-title">Yesterday's Evening Gratitude Echo</span>
+        <span class="echo-popup-hint">Tap anywhere to clear</span>
+      </div>
+      <ul class="echo-popup-list" id="morningRecapList"></ul>
+    </div>
+  </div>
+
+  <!-- Large Upward-Drifting Radial Glow Overlay -->
   <div class="overlay-glow-stage" id="overlayGlowStage" aria-hidden="true">
-    <div class="overlay-glow-card">
-      <canvas id="overlayCanvas" width="520" height="480"></canvas>
+    <div class="overlay-glow-card" id="overlayGlowCard">
+      <canvas id="overlayCanvas" width="700" height="660"></canvas>
     </div>
   </div>
 
@@ -866,28 +1013,46 @@
   </div>
 
   <script>
-    const NUTRITION_ITEMS = {
-      Jonno: ["Morning Kefir", "Real Food Meals", "Zero UPF Today", "Sourdough / Ferment"],
-      Wife: ["Morning Kefir", "Whole Food Lunch", "Hydrated & Nourished", "Zero UPF Today"],
-      Girls: ["Tried a New Veg", "Kefir / Yogurt", "Real Food Dinner", "Water Bottle Finished"]
-    };
-
-    // 6 customisable-ready presets (future settings modal will allow editing these 6 slots)
-    const ACTIVITY_PRESETS = [
-      { id: "hiit", name: "Kettlebell / HIIT", feel: "Strength & pulse", physWeight: 0.80, calmWeight: 0.20 },
-      { id: "dogwalk", name: "Countryside Dog Walk", feel: "Body & fresh air", physWeight: 0.45, calmWeight: 0.65 },
-      { id: "yoga", name: "Mobility / Yoga", feel: "Balanced reset", physWeight: 0.55, calmWeight: 0.55 },
-      { id: "familywalk", name: "Family Outdoor Walk", feel: "Unrushed together", physWeight: 0.50, calmWeight: 0.60 },
-      { id: "run", name: "Easy Run / Cycle", feel: "Cardio flow", physWeight: 0.75, calmWeight: 0.30 },
-      { id: "garden", name: "Outdoor Work / Garden", feel: "Grounded effort", physWeight: 0.60, calmWeight: 0.45 }
-    ];
-
     const SLEEP_PILLS = [
       "Slept like a log",
       "Took a little while to unwind",
       "Up without snoozing",
       "Feeling rested & ready"
     ];
+
+    const NUTRITION_ITEMS = {
+      Jonno: ["Morning Kefir", "Real Food Meals", "Zero UPF Today", "Sourdough / Ferment"],
+      Wife: ["Morning Kefir", "Whole Food Lunch", "Hydrated & Nourished", "Zero UPF Today"],
+      Girls: ["Tried a New Veg", "Kefir / Yogurt", "Real Food Dinner", "Water Bottle Finished"]
+    };
+
+    const ACTIVITY_PRESETS = [
+      { id: "hiit", name: "Kettlebell / HIIT", feel: "Strength & pulse", physWeight: 0.80, calmWeight: 0.20 },
+      { id: "dogwalk", name: "Countryside Dog Walk", feel: "Body & fresh air", physWeight: 0.45, calmWeight: 0.65 },
+      { id: "yoga", name: "Mobility / Yoga", feel: "Balanced reset", physWeight: 0.55, calmWeight: 0.55 },
+      { id: "familywalk", name: "Family Outdoor Walk", feel: "Unrushed together", physWeight: 0.50, calmWeight: 0.60 }
+    ];
+
+    const STILLNESS_PRESETS = {
+      Jonno: [
+        { id: "nidra_short", name: "Short Yoga Nidra", feel: "Deep nervous reset", baseMins: 10 },
+        { id: "breathwork", name: "Quiet Breathwork", feel: "Slow exhale & ground", baseMins: 5 },
+        { id: "cuppa_pause", name: "Quiet Cuppa / Pause", feel: "Unrushed stillness", baseMins: 5 },
+        { id: "deep_rest", name: "Deep Rest Session", feel: "Full mental recovery", baseMins: 20 }
+      ],
+      Wife: [
+        { id: "nidra_short", name: "Short Yoga Nidra", feel: "Deep nervous reset", baseMins: 10 },
+        { id: "breathwork", name: "Quiet Breathwork", feel: "Slow exhale & ground", baseMins: 5 },
+        { id: "cuppa_pause", name: "Quiet Cuppa / Pause", feel: "Unrushed stillness", baseMins: 5 },
+        { id: "deep_rest", name: "Deep Rest Session", feel: "Full mental recovery", baseMins: 20 }
+      ],
+      Girls: [
+        { id: "belly_breaths", name: "Slow Belly Breaths", feel: "Calm like a balloon", baseMins: 3 },
+        { id: "quiet_story", name: "Quiet Story Listening", feel: "Cosy & settled", baseMins: 10 },
+        { id: "calm_drawing", name: "Calm Drawing / Colouring", feel: "Gentle focus", baseMins: 10 },
+        { id: "starfish_rest", name: "Cosy Starfish Rest", feel: "Soft body relaxation", baseMins: 5 }
+      ]
+    };
 
     const SEED_ARCHIVE = [
       { date: "Sunday, Dec 13", profile: "Jonno", text: "Warm sourdough straight out of the Dutch oven with the girls." },
@@ -897,22 +1062,27 @@
     ];
 
     let currentProfile = "Jonno";
-    let selectedDuration = 10; // 5, 10, 20, or 'custom'
+    let selectedDuration = 10;
+    let selectedWellbeingDuration = 5;
     let isPreviewingTomorrow = false;
     let savedSnapshot = null;
 
     function defaultDayState() {
       return {
+        sleepMorning: [],
+        customSleepLogs: [],
         nutrition: [],
-        activityLogs: [],
-        mindfulnessMins: 0,
+        customNutritionLogs: [],
+        illuminatedPresets: {},
+        bespokeActivityLogs: [],
+        illuminatedStillness: {},
+        customWellbeingLogs: [],
         gratitudeBays: ["", "", ""],
         gratitudeLit: [false, false, false],
         morningRecap: [
           "Evening tea without phones on the sofa",
           "Girls helping measure ingredients for dinner"
         ],
-        sleepMorning: [],
         screensDownTonight: false,
         carriedSleepGlow: false,
         scrollMins: 0
@@ -935,35 +1105,68 @@
     const BASE_FLOOR = 0.30;
 
     function computePillarIntensities(state) {
-      const nutCount = state.nutrition.length;
+      // 1. Nutrition
+      const nutCount = state.nutrition.length + state.customNutritionLogs.length;
       const nutProgress = nutCount === 0 ? 0 : Math.min(1, 0.42 + (nutCount - 1) * 0.20);
       const nutrition = BASE_FLOOR + (1 - BASE_FLOOR) * nutProgress;
 
+      // 2. Physical Activity + Cross-Calm
       let totalPhys = 0;
       let totalCrossCalm = 0;
 
-      state.activityLogs.forEach(log => {
-        let steppedBase = 0;
+      ACTIVITY_PRESETS.forEach(p => {
+        const mins = state.illuminatedPresets[p.id];
+        if (mins && mins > 0) {
+          let steppedBase = 0.65;
+          if (mins >= 20) steppedBase = 1.0;
+          else if (mins >= 10) steppedBase = 0.85;
+          totalPhys += steppedBase * p.physWeight;
+          totalCrossCalm += steppedBase * p.calmWeight;
+        }
+      });
+
+      state.bespokeActivityLogs.forEach(log => {
+        let steppedBase = 0.65;
         if (log.mins >= 20) steppedBase = 1.0;
         else if (log.mins >= 10) steppedBase = 0.85;
-        else if (log.mins >= 1) steppedBase = 0.65;
-
-        totalPhys += steppedBase * log.physWeight;
-        totalCrossCalm += steppedBase * log.calmWeight;
+        totalPhys += steppedBase * 0.65;
+        totalCrossCalm += steppedBase * 0.40;
       });
 
       const physProgress = Math.min(1, totalPhys);
       const activity = BASE_FLOOR + (1 - BASE_FLOOR) * physProgress;
 
+      // 3. Sleep
+      const sleepCount = state.sleepMorning.length + state.customSleepLogs.length;
       let sleepProgress = 0;
       if (state.carriedSleepGlow) sleepProgress += 0.50;
-      if (state.sleepMorning.length > 0) sleepProgress += 0.38 + (state.sleepMorning.length - 1) * 0.12;
+      if (sleepCount > 0) sleepProgress += 0.38 + (sleepCount - 1) * 0.12;
       if (state.screensDownTonight) sleepProgress += 0.42;
       sleepProgress = Math.min(1, sleepProgress);
       const sleep = BASE_FLOOR + (1 - BASE_FLOOR) * sleepProgress;
 
+      // 4. Emotional Wellbeing
       const litCount = state.gratitudeLit.filter(Boolean).length;
-      const mindScore = state.mindfulnessMins > 0 ? Math.min(0.68, 0.42 + state.mindfulnessMins * 0.015) : 0;
+      const presetStillnessList = STILLNESS_PRESETS[currentProfile] || STILLNESS_PRESETS.Jonno;
+      let stillnessCount = 0;
+      let stillnessMins = 0;
+
+      presetStillnessList.forEach(item => {
+        const mins = state.illuminatedStillness[item.id];
+        if (mins && mins > 0) {
+          stillnessCount += 1;
+          stillnessMins += mins;
+        }
+      });
+
+      state.customWellbeingLogs.forEach(log => {
+        stillnessCount += 1;
+        stillnessMins += log.mins;
+      });
+
+      const mindScore = stillnessCount > 0
+        ? Math.min(0.75, 0.36 + (stillnessCount - 1) * 0.14 + stillnessMins * 0.006)
+        : 0;
       const gratScore = litCount > 0 ? (0.32 + (litCount - 1) * 0.18) : 0;
       const wellProgress = Math.min(1, mindScore + gratScore + totalCrossCalm * 0.55);
       const wellbeing = BASE_FLOOR + (1 - BASE_FLOOR) * wellProgress;
@@ -971,20 +1174,56 @@
       return { nutrition, activity, sleep, wellbeing };
     }
 
-    // --- In-Place Momentary Overlay Glow & Floating Mist Orb ---
-    let overlayHideTimer = null;
+    // --- Large Upward-Drifting Radial Glow Overlay (No Scrolling) ---
+    let overlayRaf = null;
     let overlayActiveUntil = 0;
     let pulseBoost = 0;
 
     function triggerInPlaceGlowExperience(sourceEl, rgbString) {
       const stage = document.getElementById("overlayGlowStage");
-      if (stage) {
-        stage.classList.add("visible");
-        overlayActiveUntil = performance.now() + 4600;
-        if (overlayHideTimer) clearTimeout(overlayHideTimer);
-        overlayHideTimer = setTimeout(() => {
-          stage.classList.remove("visible");
-        }, 3600);
+      const card = document.getElementById("overlayGlowCard");
+
+      if (stage && card) {
+        if (overlayRaf) cancelAnimationFrame(overlayRaf);
+
+        const totalDuration = 3400;
+        const startTime = performance.now();
+        overlayActiveUntil = startTime + totalDuration + 150;
+
+        function animateOverlayDrift(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / totalDuration);
+
+          let opacity = 1;
+          if (t < 0.12) {
+            opacity = t / 0.12;
+          } else if (t > 0.42) {
+            const fadeT = (t - 0.42) / 0.58;
+            opacity = Math.max(0, 1 - Math.pow(fadeT, 1.45));
+          }
+
+          let driftProgress = 0;
+          if (t > 0.32) {
+            const d = (t - 0.32) / 0.68;
+            driftProgress = 1 - Math.pow(1 - d, 2.2);
+          }
+
+          const currentTopPct = 56 - driftProgress * 34;
+          const currentScale = 1.14 - driftProgress * 0.24;
+
+          stage.style.opacity = opacity.toFixed(3);
+          card.style.top = currentTopPct.toFixed(2) + "%";
+          card.style.transform = `translate(-50%, -50%) scale(${currentScale.toFixed(3)})`;
+
+          if (t < 1) {
+            overlayRaf = requestAnimationFrame(animateOverlayDrift);
+          } else {
+            stage.style.opacity = "0";
+            overlayRaf = null;
+          }
+        }
+
+        overlayRaf = requestAnimationFrame(animateOverlayDrift);
       }
 
       const rect = sourceEl
@@ -994,7 +1233,7 @@
       const startY = rect.top + rect.height / 2;
 
       const targetX = window.innerWidth / 2;
-      const targetY = window.innerHeight / 2;
+      const targetY = window.innerHeight * 0.52;
 
       const glow = document.createElement("div");
       glow.className = "floating-glow";
@@ -1003,16 +1242,16 @@
       glow.style.background = `radial-gradient(circle, rgba(${rgbString}, 0.58) 0%, rgba(${rgbString}, 0.26) 40%, rgba(${rgbString}, 0.06) 70%, rgba(${rgbString}, 0) 100%)`;
       document.body.appendChild(glow);
 
-      const duration = 1250;
-      const startTime = performance.now();
+      const orbDuration = 1050;
+      const orbStart = performance.now();
 
       function animateOrb(now) {
-        const t = Math.min(1, (now - startTime) / duration);
+        const t = Math.min(1, (now - orbStart) / orbDuration);
         const ease = 1 - Math.pow(1 - t, 3);
-        const curX = startX + (targetX - startX) * ease + Math.sin(t * Math.PI) * 16;
+        const curX = startX + (targetX - startX) * ease + Math.sin(t * Math.PI) * 14;
         const curY = startY + (targetY - startY) * ease;
-        const scale = 0.8 + Math.sin(t * Math.PI) * 0.8;
-        const opacity = Math.sin(t * Math.PI) * 0.96;
+        const scale = 0.8 + Math.sin(t * Math.PI) * 0.85;
+        const opacity = Math.sin(t * Math.PI) * 0.95;
 
         glow.style.left = curX + "px";
         glow.style.top = curY + "px";
@@ -1023,7 +1262,7 @@
           requestAnimationFrame(animateOrb);
         } else {
           glow.remove();
-          pulseBoost = 0.22;
+          pulseBoost = 0.24;
         }
       }
 
@@ -1040,6 +1279,39 @@
       renderUI();
     }
 
+    // 1. Sleep (Morning Reflection + Custom)
+    function toggleSleepMorning(pill, btnEl) {
+      const state = getState();
+      const idx = state.sleepMorning.indexOf(pill);
+      if (idx === -1) {
+        state.sleepMorning.push(pill);
+        triggerInPlaceGlowExperience(btnEl, "72, 98, 200");
+      } else {
+        state.sleepMorning.splice(idx, 1);
+      }
+      renderUI();
+    }
+
+    function addCustomSleep(btnEl) {
+      const input = document.getElementById("customSleepInput");
+      const label = input.value.trim();
+      if (!label) {
+        input.focus();
+        return;
+      }
+      const state = getState();
+      state.customSleepLogs.push(label);
+      input.value = "";
+      triggerInPlaceGlowExperience(btnEl, "72, 98, 200");
+      renderUI();
+    }
+
+    function removeCustomSleep(index) {
+      getState().customSleepLogs.splice(index, 1);
+      renderUI();
+    }
+
+    // 2. Nutrition (4 Presets + Custom)
     function toggleNutrition(item, btnEl) {
       const state = getState();
       const idx = state.nutrition.indexOf(item);
@@ -1052,10 +1324,29 @@
       renderUI();
     }
 
-    // Movement Step 1: Select Duration (5m, 10m, 20m, Custom)
+    function addCustomNutrition(btnEl) {
+      const input = document.getElementById("customNutritionInput");
+      const label = input.value.trim();
+      if (!label) {
+        input.focus();
+        return;
+      }
+      const state = getState();
+      state.customNutritionLogs.push(label);
+      input.value = "";
+      triggerInPlaceGlowExperience(btnEl, "46, 158, 107");
+      renderUI();
+    }
+
+    function removeCustomNutrition(index) {
+      getState().customNutritionLogs.splice(index, 1);
+      renderUI();
+    }
+
+    // 3. Movement (Duration + 4 Presets with Floating Time Pill + Custom Log)
     function selectDuration(dur) {
       selectedDuration = dur;
-      document.querySelectorAll(".dur-btn").forEach(btn => {
+      document.querySelectorAll("#durationButtons .dur-btn").forEach(btn => {
         btn.classList.toggle("active", String(btn.dataset.dur) === String(dur));
       });
       const wrap = document.getElementById("customMinsWrap");
@@ -1075,23 +1366,18 @@
       return Number(selectedDuration);
     }
 
-    // Movement Step 2a: Allocate Preset Workout/Activity with Selected Duration
-    function logPresetActivity(presetId, btnEl) {
-      const preset = ACTIVITY_PRESETS.find(p => p.id === presetId);
-      if (!preset) return;
-      const mins = getActiveMovementMins();
+    function togglePresetActivity(presetId, btnEl) {
       const state = getState();
-      state.activityLogs.push({
-        mins,
-        physWeight: preset.physWeight,
-        calmWeight: preset.calmWeight,
-        label: preset.name
-      });
-      triggerInPlaceGlowExperience(btnEl, "232, 116, 36");
+      if (state.illuminatedPresets[presetId]) {
+        delete state.illuminatedPresets[presetId];
+      } else {
+        const mins = getActiveMovementMins();
+        state.illuminatedPresets[presetId] = mins;
+        triggerInPlaceGlowExperience(btnEl, "232, 116, 36");
+      }
       renderUI();
     }
 
-    // Movement Step 2b: Allocate One-Off Bespoke Activity with Selected Duration
     function logBespokeActivity(btnEl) {
       const input = document.getElementById("bespokeActivityInput");
       const label = input.value.trim();
@@ -1101,34 +1387,73 @@
       }
       const mins = getActiveMovementMins();
       const state = getState();
-      state.activityLogs.push({
-        mins,
-        physWeight: 0.65,
-        calmWeight: 0.40,
-        label
-      });
+      state.bespokeActivityLogs.push({ label, mins });
       input.value = "";
       triggerInPlaceGlowExperience(btnEl, "232, 116, 36");
       renderUI();
     }
 
-    function removeActivityLog(index) {
-      const state = getState();
-      state.activityLogs.splice(index, 1);
+    function removeBespokeActivity(index) {
+      getState().bespokeActivityLogs.splice(index, 1);
       renderUI();
     }
 
-    function toggleMindfulness(mins, btnEl) {
-      const state = getState();
-      if (state.mindfulnessMins === mins) {
-        state.mindfulnessMins = 0;
+    // 4. Stillness & Wellbeing (Duration + 4 Presets with Floating Time Pill + Custom Log)
+    function selectWellbeingDuration(dur) {
+      selectedWellbeingDuration = dur;
+      document.querySelectorAll("#wellbeingDurationButtons .dur-btn").forEach(btn => {
+        btn.classList.toggle("active-wellbeing", String(btn.dataset.dur) === String(dur));
+      });
+      const wrap = document.getElementById("customWellbeingMinsWrap");
+      if (dur === "custom") {
+        wrap.classList.add("visible");
+        document.getElementById("customWellbeingMinsInput").focus();
       } else {
-        state.mindfulnessMins = mins;
+        wrap.classList.remove("visible");
+      }
+    }
+
+    function getActiveWellbeingMins() {
+      if (selectedWellbeingDuration === "custom") {
+        const val = parseInt(document.getElementById("customWellbeingMinsInput").value, 10);
+        return val && val > 0 ? val : 15;
+      }
+      return Number(selectedWellbeingDuration);
+    }
+
+    function toggleStillnessPreset(id, btnEl) {
+      const state = getState();
+      if (state.illuminatedStillness[id]) {
+        delete state.illuminatedStillness[id];
+      } else {
+        const mins = getActiveWellbeingMins();
+        state.illuminatedStillness[id] = mins;
         triggerInPlaceGlowExperience(btnEl, "200, 86, 140");
       }
       renderUI();
     }
 
+    function addCustomWellbeing(btnEl) {
+      const input = document.getElementById("customWellbeingInput");
+      const label = input.value.trim();
+      if (!label) {
+        input.focus();
+        return;
+      }
+      const mins = getActiveWellbeingMins();
+      const state = getState();
+      state.customWellbeingLogs.push({ label, mins });
+      input.value = "";
+      triggerInPlaceGlowExperience(btnEl, "200, 86, 140");
+      renderUI();
+    }
+
+    function removeCustomWellbeing(index) {
+      getState().customWellbeingLogs.splice(index, 1);
+      renderUI();
+    }
+
+    // 5. Gratitude Bays & Popup
     function handleGratitudeLeave(index, inputEl) {
       const state = getState();
       const text = inputEl.value.trim();
@@ -1157,18 +1482,13 @@
       }
     }
 
-    function toggleSleepMorning(pill, btnEl) {
+    function dismissGratitudeEcho() {
       const state = getState();
-      const idx = state.sleepMorning.indexOf(pill);
-      if (idx === -1) {
-        state.sleepMorning.push(pill);
-        triggerInPlaceGlowExperience(btnEl, "72, 98, 200");
-      } else {
-        state.sleepMorning.splice(idx, 1);
-      }
+      state.morningRecap = [];
       renderUI();
     }
 
+    // 6. Evening Wind-Down & Preview
     function toggleScreensDown(btnEl) {
       const state = getState();
       state.screensDownTonight = !state.screensDownTonight;
@@ -1213,12 +1533,7 @@
       renderUI();
     }
 
-    function clearMorningRecap() {
-      const state = getState();
-      state.morningRecap = [];
-      renderUI();
-    }
-
+    // 7. Honesty Box & Modals
     function addScrollMins() {
       const input = document.getElementById("scrollMinsInput");
       const mins = parseInt(input.value, 10);
@@ -1238,7 +1553,7 @@
       } else {
         body.innerHTML = items.map(item => `
           <div class="archive-item">
-            <div class="archive-date">${item.date} · ${item.profile}</div>
+            <div class="archive-date">${escapeHtml(item.date)} · ${escapeHtml(item.profile)}</div>
             <div class="archive-text">${escapeHtml(item.text)}</div>
           </div>
         `).join("");
@@ -1254,7 +1569,7 @@
       body.innerHTML = `
         <p style="font-size:0.86rem;color:var(--text-muted);">Hard days happen. Just showing up counts. Here is something good you noticed recently:</p>
         <div class="archive-item" style="background:var(--wellbeing-bg);border-color:#E4C7D6;">
-          <div class="archive-date">${pick.date}</div>
+          <div class="archive-date">${escapeHtml(pick.date)}</div>
           <div class="archive-text" style="font-weight:600;">"${escapeHtml(pick.text)}"</div>
         </div>
         <button class="btn-primary" style="width:100%;" onclick="openHardDayModal()">Show Another Memory</button>
@@ -1274,53 +1589,86 @@
       try {
         const state = getState();
 
-        const recapBox = document.getElementById("morningRecapBox");
+        // Translucent Gratitude Echo Popup
+        const popupBackdrop = document.getElementById("echoPopupBackdrop");
         if (state.morningRecap && state.morningRecap.length > 0) {
-          recapBox.style.display = "block";
+          popupBackdrop.classList.remove("hidden");
           document.getElementById("morningRecapList").innerHTML = state.morningRecap
-            .map(item => `<li>• ${escapeHtml(item)}</li>`)
+            .map(item => `<li><span class="echo-popup-dot"></span><span>${escapeHtml(item)}</span></li>`)
             .join("");
         } else {
-          recapBox.style.display = "none";
+          popupBackdrop.classList.add("hidden");
         }
 
-        const nutContainer = document.getElementById("nutritionPills");
-        nutContainer.innerHTML = NUTRITION_ITEMS[currentProfile].map(item => {
+        // 1. Morning Reflection (Sleep)
+        document.getElementById("sleepMorningPills").innerHTML = SLEEP_PILLS.map(pill => {
+          const active = state.sleepMorning.includes(pill);
+          return `<button class="action-pill ${active ? "done-sleep" : ""}" onclick="toggleSleepMorning('${pill.replace(/'/g, "\\'")}', this)">
+            ${active ? "✓" : "+"} ${pill}
+          </button>`;
+        }).join("");
+
+        document.getElementById("customSleepChips").innerHTML = state.customSleepLogs.map((item, idx) => `
+          <span class="custom-chip chip-sleep">
+            <span>${escapeHtml(item)}</span>
+            <button class="chip-remove" title="Remove" onclick="removeCustomSleep(${idx})">×</button>
+          </span>
+        `).join("");
+
+        // 2. Whole Food & Ferments (Nutrition)
+        const nutList = NUTRITION_ITEMS[currentProfile] || NUTRITION_ITEMS.Jonno;
+        document.getElementById("nutritionPills").innerHTML = nutList.map(item => {
           const active = state.nutrition.includes(item);
           return `<button class="action-pill ${active ? "done-nutrition" : ""}" onclick="toggleNutrition('${item.replace(/'/g, "\\'")}', this)">
             ${active ? "✓" : "+"} ${item}
           </button>`;
         }).join("");
 
-        // 6 Preset Workout/Activity buttons
-        const actContainer = document.getElementById("activityPresets");
-        actContainer.innerHTML = ACTIVITY_PRESETS.map(p => {
-          return `<button class="preset-btn" onclick="logPresetActivity('${p.id}', this)">
-            <span class="preset-name">${p.name}</span>
+        document.getElementById("customNutritionChips").innerHTML = state.customNutritionLogs.map((item, idx) => `
+          <span class="custom-chip chip-nutrition">
+            <span>${escapeHtml(item)}</span>
+            <button class="chip-remove" title="Remove" onclick="removeCustomNutrition(${idx})">×</button>
+          </span>
+        `).join("");
+
+        // 3. Movement & Outdoors (4 Illuminated Presets + Floating Translucent Time Pill)
+        document.getElementById("activityPresets").innerHTML = ACTIVITY_PRESETS.map(p => {
+          const litMins = state.illuminatedPresets[p.id];
+          const isLit = Boolean(litMins);
+          return `<button class="preset-btn ${isLit ? "lit-activity" : ""}" onclick="togglePresetActivity('${p.id}', this)">
+            ${isLit ? `<span class="floating-time-pill">${litMins} min</span>` : ""}
+            <span class="preset-name">${isLit ? "✓ " : ""}${p.name}</span>
             <span class="preset-feel">${p.feel}</span>
           </button>`;
         }).join("");
 
-        // Logged Movement Evidence Chips at bottom of the card
-        const evidenceBox = document.getElementById("loggedEvidenceBox");
-        const evidenceChips = document.getElementById("loggedEvidenceChips");
-        if (state.activityLogs.length > 0) {
-          evidenceBox.classList.add("has-items");
-          evidenceChips.innerHTML = state.activityLogs.map((log, idx) => `
-            <span class="evidence-chip">
-              <span>${escapeHtml(log.label)} · ${log.mins}m</span>
-              <button class="evidence-remove" title="Remove" onclick="removeActivityLog(${idx})">×</button>
-            </span>
-          `).join("");
-        } else {
-          evidenceBox.classList.remove("has-items");
-          evidenceChips.innerHTML = "";
-        }
+        document.getElementById("customActivityChips").innerHTML = state.bespokeActivityLogs.map((log, idx) => `
+          <span class="custom-chip chip-activity">
+            <span>${escapeHtml(log.label)} · ${log.mins}m</span>
+            <button class="chip-remove" title="Remove" onclick="removeBespokeActivity(${idx})">×</button>
+          </span>
+        `).join("");
 
-        document.getElementById("mind5Btn").className = "action-pill" + (state.mindfulnessMins === 5 ? " done-wellbeing" : "");
-        document.getElementById("mind10Btn").className = "action-pill" + (state.mindfulnessMins === 10 ? " done-wellbeing" : "");
-        document.getElementById("mind20Btn").className = "action-pill" + (state.mindfulnessMins === 20 ? " done-wellbeing" : "");
+        // 4. Stillness & Yoga Nidra (4 Illuminated Presets + Floating Translucent Time Pill)
+        const stillList = STILLNESS_PRESETS[currentProfile] || STILLNESS_PRESETS.Jonno;
+        document.getElementById("stillnessPresets").innerHTML = stillList.map(item => {
+          const litMins = state.illuminatedStillness[item.id];
+          const isLit = Boolean(litMins);
+          return `<button class="preset-btn ${isLit ? "lit-wellbeing" : ""}" onclick="toggleStillnessPreset('${item.id}', this)">
+            ${isLit ? `<span class="floating-time-pill wellbeing-pill">${litMins} min</span>` : ""}
+            <span class="preset-name">${isLit ? "✓ " : ""}${item.name}</span>
+            <span class="preset-feel">${item.feel}</span>
+          </button>`;
+        }).join("");
 
+        document.getElementById("customWellbeingChips").innerHTML = state.customWellbeingLogs.map((log, idx) => `
+          <span class="custom-chip chip-wellbeing">
+            <span>${escapeHtml(log.label)} · ${log.mins}m</span>
+            <button class="chip-remove" title="Remove" onclick="removeCustomWellbeing(${idx})">×</button>
+          </span>
+        `).join("");
+
+        // 5. Three Bays Gratitude
         for (let i = 0; i < 3; i++) {
           const inp = document.getElementById(`bayInput${i}`);
           const badge = document.getElementById(`bayBadge${i}`);
@@ -1332,21 +1680,27 @@
           inp.classList.toggle("gratitude-lit", isLit);
         }
 
-        document.getElementById("sleepMorningPills").innerHTML = SLEEP_PILLS.map(pill => {
-          const active = state.sleepMorning.includes(pill);
-          return `<button class="action-pill ${active ? "done-sleep" : ""}" onclick="toggleSleepMorning('${pill.replace(/'/g, "\\'")}', this)">
-            ${active ? "✓" : "+"} ${pill}
-          </button>`;
-        }).join("");
-
+        // 6. Evening Wind-Down Pledge
         const pledgeBtn = document.getElementById("screensDownBtn");
         pledgeBtn.classList.toggle("active", state.screensDownTonight);
         pledgeBtn.textContent = state.screensDownTonight
           ? "✓ Screens Down Pledged (Carries to Tomorrow)"
           : "Screens Down Pledge (Tonight)";
 
-        const moveMins = state.activityLogs.reduce((sum, l) => sum + l.mins, 0);
-        const positiveTotal = moveMins + state.mindfulnessMins;
+        // 7. Honesty Box Feedback
+        let moveMins = 0;
+        ACTIVITY_PRESETS.forEach(p => {
+          if (state.illuminatedPresets[p.id]) moveMins += state.illuminatedPresets[p.id];
+        });
+        state.bespokeActivityLogs.forEach(log => { moveMins += log.mins; });
+
+        let stillMins = 0;
+        stillList.forEach(item => {
+          if (state.illuminatedStillness[item.id]) stillMins += state.illuminatedStillness[item.id];
+        });
+        state.customWellbeingLogs.forEach(log => { stillMins += log.mins; });
+
+        const positiveTotal = moveMins + stillMins;
         const feedback = document.getElementById("honestyFeedback");
         if (positiveTotal === 0 && state.scrollMins === 0) {
           feedback.textContent = "A calm, honest check-in—no guilt, just awareness.";
@@ -1474,7 +1828,7 @@
         }
 
         if (overlayCtx && now < overlayActiveUntil) {
-          paintRadialScene(overlayCtx, overlayCanvas.width, overlayCanvas.height, t, 0.78);
+          paintRadialScene(overlayCtx, overlayCanvas.width, overlayCanvas.height, t, 1.03);
         }
       } catch (err) {
         console.error("Canvas render error:", err);
