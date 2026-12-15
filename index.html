@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Four Pillars — Daily Rhythm</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #FAF9F6;
@@ -52,12 +53,39 @@
       font-size: 1.1rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .brand-sub {
       font-size: 0.78rem;
       color: var(--text-muted);
     }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #9AA09D;
+    }
+
+    .sync-dot.connected { background: var(--nutrition); }
+    .sync-dot.syncing { background: var(--activity); }
 
     .profile-switcher {
       display: flex;
@@ -772,13 +800,53 @@
       font-size: 0.86rem;
       color: var(--text);
     }
+
+    /* Household Cloud Sync Card */
+    .cloud-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .cloud-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .invite-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .cloud-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <div class="brand-title">Four Pillars</div>
+        <div class="brand-title">
+          <span>Four Pillars</span>
+          <button class="sync-pill" id="syncStatusPill" onclick="openCloudModal()" title="Household Cloud Sync">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncLabel">Local Mode</span>
+          </button>
+        </div>
         <div class="brand-sub" id="dateSubtitle">Today's Gentle Rhythm</div>
       </div>
       <div class="profile-switcher" role="group" aria-label="Family profile switcher">
@@ -984,7 +1052,7 @@
   </div>
 
   <!-- Translucent Floating Gratitude Echo Popup Over Morning Radial Flow -->
-  <div class="echo-popup-backdrop" id="echoPopupBackdrop" onclick="dismissGratitudeEcho()">
+  <div class="echo-popup-backdrop hidden" id="echoPopupBackdrop" onclick="dismissGratitudeEcho()">
     <div class="echo-popup-card">
       <div class="echo-popup-head">
         <span class="echo-popup-title">Yesterday's Evening Gratitude Echo</span>
@@ -1012,23 +1080,401 @@
     </div>
   </div>
 
+  <!-- Modal for Household Cloud Sync & Partner Invite Code -->
+  <div class="modal-backdrop" id="cloudModal" onclick="if(event.target===this) closeCloudModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong>Household Cloud Sync</strong>
+        <button class="btn-secondary" onclick="closeCloudModal()">Close</button>
+      </div>
+      <div class="modal-body" id="cloudModalBody"></div>
+    </div>
+  </div>
+
   <script>
+    // --- Supabase Cloud Configuration ---
+    const SUPABASE_URL = "https://bflotwcekuajliqbffmf.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_jl21f1N2JA3oC_GCIF42hQ_-IgQy-d4";
+
+    let sbClient = null;
+    let currentUser = null;
+    let currentHousehold = null;
+    let saveTimers = {};
+
+    if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
+      try {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      } catch (e) {
+        console.warn("Supabase init skipped:", e);
+      }
+    }
+
+    function getTodayDateStr() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getYesterdayDateStr() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function updateSyncBadge(status, labelText) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncLabel");
+      if (!dot || !label) return;
+      dot.classList.remove("connected", "syncing");
+      if (status === "connected") dot.classList.add("connected");
+      if (status === "syncing") dot.classList.add("syncing");
+      label.textContent = labelText;
+    }
+
+    async function initSupabaseSession() {
+      if (!sbClient) return;
+      try {
+        const { data: { session } } = await sbClient.auth.getSession();
+        if (session && session.user) {
+          currentUser = session.user;
+          await ensureUserHousehold();
+          await loadAllProfilesFromSupabase();
+        } else {
+          updateSyncBadge("offline", "Sign In to Sync");
+        }
+
+        sbClient.auth.onAuthStateChange(async (_event, session) => {
+          currentUser = session ? session.user : null;
+          if (currentUser) {
+            await ensureUserHousehold();
+            await loadAllProfilesFromSupabase();
+          } else {
+            currentHousehold = null;
+            updateSyncBadge("offline", "Sign In to Sync");
+          }
+          if (document.getElementById("cloudModal").classList.contains("open")) {
+            renderCloudModal();
+          }
+        });
+      } catch (err) {
+        console.error("Supabase auth init error:", err);
+        updateSyncBadge("offline", "Local Mode");
+      }
+    }
+
+    async function ensureUserHousehold() {
+      if (!sbClient || !currentUser) return null;
+      try {
+        const { data: memberships, error: memErr } = await sbClient
+          .from("household_members")
+          .select("household_id, households(id, name, invite_code)")
+          .eq("user_id", currentUser.id)
+          .limit(1);
+
+        if (!memErr && memberships && memberships.length > 0 && memberships[0].households) {
+          currentHousehold = memberships[0].households;
+          updateSyncBadge("connected", "Synced");
+          return currentHousehold;
+        }
+
+        // Create default household for first-time user
+        const { data: newHouse, error: houseErr } = await sbClient
+          .from("households")
+          .insert({ name: "Our Family", created_by: currentUser.id })
+          .select("id, name, invite_code")
+          .single();
+
+        if (houseErr) throw houseErr;
+
+        await sbClient
+          .from("household_members")
+          .insert({ household_id: newHouse.id, user_id: currentUser.id, role: "parent" });
+
+        currentHousehold = newHouse;
+        updateSyncBadge("connected", "Synced");
+        return currentHousehold;
+      } catch (err) {
+        console.error("Household setup error:", err);
+        updateSyncBadge("offline", "Sync Error");
+        return null;
+      }
+    }
+
+    async function loadAllProfilesFromSupabase() {
+      if (!sbClient || !currentHousehold) return;
+      updateSyncBadge("syncing", "Syncing...");
+      const todayStr = getTodayDateStr();
+      const yesterdayStr = getYesterdayDateStr();
+
+      try {
+        // 1. Load today's logs for all profiles
+        const { data: todayRows } = await sbClient
+          .from("daily_logs")
+          .select("profile_name, state_json")
+          .eq("household_id", currentHousehold.id)
+          .eq("log_date", todayStr);
+
+        // 2. Load yesterday's logs for Sleep carry-forward
+        const { data: yesterdayRows } = await sbClient
+          .from("daily_logs")
+          .select("profile_name, state_json")
+          .eq("household_id", currentHousehold.id)
+          .eq("log_date", yesterdayStr);
+
+        const yesterdayMap = {};
+        (yesterdayRows || []).forEach(r => {
+          yesterdayMap[r.profile_name] = r.state_json || {};
+        });
+
+        const todayMap = {};
+        (todayRows || []).forEach(r => {
+          todayMap[r.profile_name] = r.state_json || {};
+        });
+
+        ["Jonno", "Wife", "Girls"].forEach(prof => {
+          const base = defaultDayState();
+          const saved = todayMap[prof];
+          if (saved) {
+            store.profiles[prof] = { ...base, ...saved };
+          } else {
+            // Fresh day: check if yesterday's Screens Down Pledge was active
+            const yState = yesterdayMap[prof];
+            if (yState && yState.screensDownTonight) {
+              base.carriedSleepGlow = true;
+            }
+            store.profiles[prof] = base;
+          }
+        });
+
+        // 3. Load gratitude entries (yesterday echo + archive)
+        const { data: gratRows } = await sbClient
+          .from("gratitude_entries")
+          .select("profile_name, bay_index, entry_text, entry_date")
+          .eq("household_id", currentHousehold.id)
+          .order("entry_date", { ascending: false })
+          .order("bay_index", { ascending: true })
+          .limit(60);
+
+        if (gratRows && gratRows.length > 0) {
+          store.archive = gratRows.map(r => ({
+            date: r.entry_date === todayStr ? "Today" : (r.entry_date === yesterdayStr ? "Yesterday" : r.entry_date),
+            profile: r.profile_name,
+            text: r.entry_text
+          }));
+
+          // Hydrate today's bays and yesterday's morning echo
+          ["Jonno", "Wife", "Girls"].forEach(prof => {
+            const pState = store.profiles[prof];
+            const todaysEntries = gratRows.filter(r => r.profile_name === prof && r.entry_date === todayStr);
+            todaysEntries.forEach(e => {
+              if (e.bay_index >= 0 && e.bay_index <= 2) {
+                pState.gratitudeBays[e.bay_index] = e.entry_text;
+                pState.gratitudeLit[e.bay_index] = Boolean(e.entry_text);
+              }
+            });
+
+            if (!todayMap[prof]) {
+              const yesterdaysEntries = gratRows
+                .filter(r => r.profile_name === prof && r.entry_date === yesterdayStr && r.entry_text)
+                .map(r => r.entry_text);
+              pState.morningRecap = yesterdaysEntries;
+            }
+          });
+        }
+
+        updateSyncBadge("connected", "Synced");
+        renderUI();
+      } catch (err) {
+        console.error("Load from Supabase error:", err);
+        updateSyncBadge("offline", "Sync Error");
+      }
+    }
+
+    function queueProfileSave(profileName) {
+      if (!sbClient || !currentHousehold || isPreviewingTomorrow) return;
+      clearTimeout(saveTimers[profileName]);
+      updateSyncBadge("syncing", "Saving...");
+      saveTimers[profileName] = setTimeout(async () => {
+        try {
+          const stateCopy = JSON.parse(JSON.stringify(store.profiles[profileName]));
+          const { error } = await sbClient
+            .from("daily_logs")
+            .upsert({
+              household_id: currentHousehold.id,
+              profile_name: profileName,
+              log_date: getTodayDateStr(),
+              state_json: stateCopy,
+              updated_at: new Date().toISOString()
+            }, { onConflict: "household_id,profile_name,log_date" });
+
+          if (error) throw error;
+          updateSyncBadge("connected", "Synced");
+        } catch (err) {
+          console.error("Save daily_logs error:", err);
+          updateSyncBadge("offline", "Save Failed");
+        }
+      }, 450);
+    }
+
+    async function saveGratitudeEntryToSupabase(profileName, bayIndex, entryText) {
+      if (!sbClient || !currentHousehold || isPreviewingTomorrow) return;
+      try {
+        updateSyncBadge("syncing", "Saving...");
+        const { error } = await sbClient
+          .from("gratitude_entries")
+          .upsert({
+            household_id: currentHousehold.id,
+            profile_name: profileName,
+            bay_index: bayIndex,
+            entry_text: entryText,
+            entry_date: getTodayDateStr()
+          }, { onConflict: "household_id,profile_name,entry_date,bay_index" });
+
+          if (error) throw error;
+          updateSyncBadge("connected", "Synced");
+      } catch (err) {
+        console.error("Save gratitude error:", err);
+        updateSyncBadge("offline", "Save Failed");
+      }
+    }
+
+    function openCloudModal() {
+      renderCloudModal();
+      document.getElementById("cloudModal").classList.add("open");
+    }
+
+    function closeCloudModal() {
+      document.getElementById("cloudModal").classList.remove("open");
+    }
+
+    function renderCloudModal() {
+      const body = document.getElementById("cloudModalBody");
+      if (!sbClient) {
+        body.innerHTML = `<p class="cloud-note">Supabase client could not load offline. Your session is running locally.</p>`;
+        return;
+      }
+
+      if (!currentUser) {
+        body.innerHTML = `
+          <p class="cloud-note">Sign in once with your email to save your Four Pillars across refreshes and share a household invite code with your partner.</p>
+          <div class="cloud-grid">
+            <input type="email" id="authEmailInput" class="input-field" placeholder="Your email address" />
+            <input type="password" id="authPassInput" class="input-field" placeholder="Password (min 6 characters)" />
+            <div style="display:flex;gap:8px;">
+              <button class="btn-primary" style="flex:1;" onclick="handleEmailSignIn()">Sign In</button>
+              <button class="btn-secondary" style="flex:1;" onclick="handleEmailSignUp()">Create Account</button>
+            </div>
+            <div id="authMessage" class="cloud-note" style="color:var(--sleep);font-weight:600;"></div>
+          </div>
+        `;
+      } else {
+        const inviteCode = currentHousehold ? currentHousehold.invite_code : "------";
+        body.innerHTML = `
+          <div class="archive-item">
+            <div class="archive-date">Connected Account</div>
+            <div class="archive-text">${escapeHtml(currentUser.email || "Signed In")}</div>
+          </div>
+          <div class="archive-item">
+            <div class="archive-date">Family Household Invite Code</div>
+            <p class="cloud-note" style="margin-bottom:8px;">Share this 6-character code so your partner can join your shared family space from their phone:</p>
+            <div class="invite-badge">${escapeHtml(inviteCode)}</div>
+          </div>
+          <div class="pillar-custom-section" style="margin-top:4px;">
+            <span class="step-label">Join an Existing Household</span>
+            <div class="custom-row">
+              <input type="text" id="joinCodeInput" class="input-field" placeholder="Enter 6-letter invite code" maxlength="6" style="text-transform:uppercase;" />
+              <button class="btn-secondary" onclick="handleJoinHousehold()">Join</button>
+            </div>
+            <div id="joinMessage" class="cloud-note" style="margin-top:6px;color:var(--nutrition);font-weight:600;"></div>
+          </div>
+          <button class="btn-secondary" style="width:100%;margin-top:6px;" onclick="handleSignOut()">Sign Out</button>
+        `;
+      }
+    }
+
+    async function handleEmailSignIn() {
+      const email = document.getElementById("authEmailInput").value.trim();
+      const password = document.getElementById("authPassInput").value;
+      const msg = document.getElementById("authMessage");
+      if (!email || !password) {
+        msg.textContent = "Please enter both email and password.";
+        return;
+      }
+      msg.textContent = "Signing in...";
+      const { error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.textContent = error.message;
+      } else {
+        msg.textContent = "Connected!";
+        closeCloudModal();
+      }
+    }
+
+    async function handleEmailSignUp() {
+      const email = document.getElementById("authEmailInput").value.trim();
+      const password = document.getElementById("authPassInput").value;
+      const msg = document.getElementById("authMessage");
+      if (!email || password.length < 6) {
+        msg.textContent = "Enter a valid email and at least a 6-character password.";
+        return;
+      }
+      msg.textContent = "Creating account...";
+      const { data, error } = await sbClient.auth.signUp({ email, password });
+      if (error) {
+        msg.textContent = error.message;
+      } else if (data && data.session) {
+        msg.textContent = "Account created and synced!";
+        closeCloudModal();
+      } else {
+        msg.textContent = "Check your email inbox to confirm your link, then sign in.";
+      }
+    }
+
+    async function handleJoinHousehold() {
+      const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+      const msg = document.getElementById("joinMessage");
+      if (code.length < 6) {
+        msg.textContent = "Please enter the full 6-character code.";
+        return;
+      }
+      msg.textContent = "Linking household...";
+      const { error } = await sbClient.rpc("join_household_by_code", { code_input: code });
+      if (error) {
+        msg.style.color = "var(--wellbeing)";
+        msg.textContent = error.message;
+      } else {
+        await ensureUserHousehold();
+        await loadAllProfilesFromSupabase();
+        renderCloudModal();
+      }
+    }
+
+    async function handleSignOut() {
+      await sbClient.auth.signOut();
+      closeCloudModal();
+    }
+
     const SLEEP_PILLS = [
       "Slept like a log",
       "Took a little while to unwind",
       "Up without snoozing",
-      "Feeling rested & ready"
+      "Feeling rested &amp; ready"
     ];
 
     const NUTRITION_ITEMS = {
       Jonno: ["Morning Kefir", "Real Food Meals", "Zero UPF Today", "Sourdough / Ferment"],
-      Wife: ["Morning Kefir", "Whole Food Lunch", "Hydrated & Nourished", "Zero UPF Today"],
+      Wife: ["Morning Kefir", "Whole Food Lunch", "Hydrated &amp; Nourished", "Zero UPF Today"],
       Girls: ["Tried a New Veg", "Kefir / Yogurt", "Real Food Dinner", "Water Bottle Finished"]
     };
 
     const ACTIVITY_PRESETS = [
-      { id: "hiit", name: "Kettlebell / HIIT", feel: "Strength & pulse", physWeight: 0.80, calmWeight: 0.20 },
-      { id: "dogwalk", name: "Countryside Dog Walk", feel: "Body & fresh air", physWeight: 0.45, calmWeight: 0.65 },
+      { id: "hiit", name: "Kettlebell / HIIT", feel: "Strength &amp; pulse", physWeight: 0.80, calmWeight: 0.20 },
+      { id: "dogwalk", name: "Countryside Dog Walk", feel: "Body &amp; fresh air", physWeight: 0.45, calmWeight: 0.65 },
       { id: "yoga", name: "Mobility / Yoga", feel: "Balanced reset", physWeight: 0.55, calmWeight: 0.55 },
       { id: "familywalk", name: "Family Outdoor Walk", feel: "Unrushed together", physWeight: 0.50, calmWeight: 0.60 }
     ];
@@ -1036,19 +1482,19 @@
     const STILLNESS_PRESETS = {
       Jonno: [
         { id: "nidra_short", name: "Short Yoga Nidra", feel: "Deep nervous reset", baseMins: 10 },
-        { id: "breathwork", name: "Quiet Breathwork", feel: "Slow exhale & ground", baseMins: 5 },
+        { id: "breathwork", name: "Quiet Breathwork", feel: "Slow exhale &amp; ground", baseMins: 5 },
         { id: "cuppa_pause", name: "Quiet Cuppa / Pause", feel: "Unrushed stillness", baseMins: 5 },
         { id: "deep_rest", name: "Deep Rest Session", feel: "Full mental recovery", baseMins: 20 }
       ],
       Wife: [
         { id: "nidra_short", name: "Short Yoga Nidra", feel: "Deep nervous reset", baseMins: 10 },
-        { id: "breathwork", name: "Quiet Breathwork", feel: "Slow exhale & ground", baseMins: 5 },
+        { id: "breathwork", name: "Quiet Breathwork", feel: "Slow exhale &amp; ground", baseMins: 5 },
         { id: "cuppa_pause", name: "Quiet Cuppa / Pause", feel: "Unrushed stillness", baseMins: 5 },
         { id: "deep_rest", name: "Deep Rest Session", feel: "Full mental recovery", baseMins: 20 }
       ],
       Girls: [
         { id: "belly_breaths", name: "Slow Belly Breaths", feel: "Calm like a balloon", baseMins: 3 },
-        { id: "quiet_story", name: "Quiet Story Listening", feel: "Cosy & settled", baseMins: 10 },
+        { id: "quiet_story", name: "Quiet Story Listening", feel: "Cosy &amp; settled", baseMins: 10 },
         { id: "calm_drawing", name: "Calm Drawing / Colouring", feel: "Gentle focus", baseMins: 10 },
         { id: "starfish_rest", name: "Cosy Starfish Rest", feel: "Soft body relaxation", baseMins: 5 }
       ]
@@ -1289,6 +1735,7 @@
       } else {
         state.sleepMorning.splice(idx, 1);
       }
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1303,11 +1750,13 @@
       state.customSleepLogs.push(label);
       input.value = "";
       triggerInPlaceGlowExperience(btnEl, "72, 98, 200");
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
     function removeCustomSleep(index) {
       getState().customSleepLogs.splice(index, 1);
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1321,6 +1770,7 @@
       } else {
         state.nutrition.splice(idx, 1);
       }
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1335,11 +1785,13 @@
       state.customNutritionLogs.push(label);
       input.value = "";
       triggerInPlaceGlowExperience(btnEl, "46, 158, 107");
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
     function removeCustomNutrition(index) {
       getState().customNutritionLogs.splice(index, 1);
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1375,6 +1827,7 @@
         state.illuminatedPresets[presetId] = mins;
         triggerInPlaceGlowExperience(btnEl, "232, 116, 36");
       }
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1390,11 +1843,13 @@
       state.bespokeActivityLogs.push({ label, mins });
       input.value = "";
       triggerInPlaceGlowExperience(btnEl, "232, 116, 36");
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
     function removeBespokeActivity(index) {
       getState().bespokeActivityLogs.splice(index, 1);
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1430,6 +1885,7 @@
         state.illuminatedStillness[id] = mins;
         triggerInPlaceGlowExperience(btnEl, "200, 86, 140");
       }
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1445,11 +1901,13 @@
       state.customWellbeingLogs.push({ label, mins });
       input.value = "";
       triggerInPlaceGlowExperience(btnEl, "200, 86, 140");
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
     function removeCustomWellbeing(index) {
       getState().customWellbeingLogs.splice(index, 1);
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1462,6 +1920,7 @@
       if (!text) {
         state.gratitudeBays[index] = "";
         state.gratitudeLit[index] = false;
+        queueProfileSave(currentProfile);
         renderUI();
         return;
       }
@@ -1478,6 +1937,8 @@
         });
 
         triggerInPlaceGlowExperience(inputEl, "200, 86, 140");
+        queueProfileSave(currentProfile);
+        saveGratitudeEntryToSupabase(currentProfile, index, text);
         renderUI();
       }
     }
@@ -1485,6 +1946,7 @@
     function dismissGratitudeEcho() {
       const state = getState();
       state.morningRecap = [];
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1495,6 +1957,7 @@
       if (state.screensDownTonight) {
         triggerInPlaceGlowExperience(btnEl, "72, 98, 200");
       }
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1541,6 +2004,7 @@
       const state = getState();
       state.scrollMins += mins;
       input.value = "";
+      queueProfileSave(currentProfile);
       renderUI();
     }
 
@@ -1840,10 +2304,12 @@
       document.addEventListener("DOMContentLoaded", () => {
         renderUI();
         requestAnimationFrame(renderLoop);
+        initSupabaseSession();
       });
     } else {
       renderUI();
       requestAnimationFrame(renderLoop);
+      initSupabaseSession();
     }
   </script>
 </body>
