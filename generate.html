@@ -1,23 +1,153 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Four Pillars — Radial Glow Icon Generator</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #FAF9F6;
+      color: #272A29;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 20px;
+      padding: 24px;
+    }
+    .preview-row {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    .circle-mask {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(39, 42, 41, 0.12);
+      border: 1px solid #E6E2D8;
+    }
+    .circle-mask img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .btn-row {
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      background: #272A29;
+      color: #fff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
 <body>
-  <button onclick="makeIcon(192)">Download 192x192</button>
-  <button onclick="makeIcon(512)">Download 512x512</button>
+  <h2>Four Pillars Radial Glow Icon</h2>
+  <div class="preview-row">
+    <div>
+      <div class="circle-mask"><img id="previewImg" alt="Android Circle Preview" /></div>
+      <p style="text-align:center;font-size:0.78rem;color:#686E6B;margin-top:8px;">Android Circle Crop</p>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button onclick="downloadIcon(192)">Download icon-192.png</button>
+    <button onclick="downloadIcon(512)">Download icon-512.png</button>
+  </div>
+
   <script>
-    function makeIcon(size) {
-      const colors = ['#2e9e6b', '#e87424', '#4862c8', '#c8568c'];
-      const canvas = document.createElement('canvas');
+    function drawBlob(ctx, x, y, radius, innerRgba, midRgba, outerRgba) {
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      grad.addColorStop(0, innerRgba);
+      grad.addColorStop(0.55, midRgba);
+      grad.addColorStop(1, outerRgba);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function renderGlowIcon(size) {
+      const canvas = document.createElement("canvas");
       canvas.width = size;
       canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const half = size / 2;
-      ctx.fillStyle = colors[0]; ctx.fillRect(0, 0, half, half);
-      ctx.fillStyle = colors[1]; ctx.fillRect(half, 0, half, half);
-      ctx.fillStyle = colors[2]; ctx.fillRect(0, half, half, half);
-      ctx.fillStyle = colors[3]; ctx.fillRect(half, half, half, half);
-      const link = document.createElement('a');
+      const ctx = canvas.getContext("2d");
+      const cx = size / 2;
+      const cy = size / 2;
+      const s = size / 512;
+
+      // Warm alabaster background matching app theme
+      ctx.fillStyle = "#FAF9F6";
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle ambient warmth across the full icon
+      drawBlob(
+        ctx, cx, cy, 270 * s,
+        "rgba(255, 253, 248, 0.95)",
+        "rgba(243, 239, 232, 0.55)",
+        "rgba(250, 249, 246, 0)"
+      );
+
+      // Four Pillars positioned well inside Android's ~66% circular safe zone
+      const pillars = [
+        // Top-Left: Nutrition (Emerald Green)
+        { dx: -68 * s, dy: -66 * s, rgb: [42, 168, 112] },
+        // Top-Right: Physical Activity (Warm Terracotta/Amber)
+        { dx:  68 * s, dy: -66 * s, rgb: [242, 122, 38] },
+        // Bottom-Left: Sleep (Calm Indigo)
+        { dx: -68 * s, dy:  66 * s, rgb: [74, 102, 212] },
+        // Bottom-Right: Emotional Wellbeing (Soft Rose/Magenta)
+        { dx:  68 * s, dy:  66 * s, rgb: [214, 88, 148] }
+      ];
+
+      pillars.forEach(p => {
+        const [r, g, b] = p.rgb;
+        const radius = 158 * s;
+        drawBlob(
+          ctx,
+          cx + p.dx,
+          cy + p.dy,
+          radius,
+          `rgba(${r}, ${g}, ${b}, 0.88)`,
+          `rgba(${r}, ${g}, ${b}, 0.42)`,
+          `rgba(${r}, ${g}, ${b}, 0)`
+        );
+      });
+
+      // Luminous White Center Core (matching your visualizer)
+      drawBlob(
+        ctx, cx, cy, 108 * s,
+        "rgba(255, 255, 255, 0.82)",
+        "rgba(255, 254, 251, 0.40)",
+        "rgba(255, 255, 255, 0)"
+      );
+
+      drawBlob(
+        ctx, cx, cy, 62 * s,
+        "rgba(255, 255, 255, 0.96)",
+        "rgba(255, 253, 249, 0.65)",
+        "rgba(255, 255, 255, 0)"
+      );
+
+      return canvas;
+    }
+
+    // Render live circle preview on load
+    document.getElementById("previewImg").src = renderGlowIcon(512).toDataURL("image/png");
+
+    function downloadIcon(size) {
+      const canvas = renderGlowIcon(size);
+      const link = document.createElement("a");
       link.download = `icon-${size}.png`;
-      link.href = canvas.toDataURL();
+      link.href = canvas.toDataURL("image/png");
       link.click();
     }
   </script>
