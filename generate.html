@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <button onclick="makeIcon(192)">Download 192x192</button>
+  <button onclick="makeIcon(512)">Download 512x512</button>
+  <script>
+    function makeIcon(size) {
+      const colors = ['#2e9e6b', '#e87424', '#4862c8', '#c8568c'];
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const half = size / 2;
+      ctx.fillStyle = colors[0]; ctx.fillRect(0, 0, half, half);
+      ctx.fillStyle = colors[1]; ctx.fillRect(half, 0, half, half);
+      ctx.fillStyle = colors[2]; ctx.fillRect(0, half, half, half);
+      ctx.fillStyle = colors[3]; ctx.fillRect(half, half, half, half);
+      const link = document.createElement('a');
+      link.download = `icon-${size}.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+  </script>
+</body>
+</html>
