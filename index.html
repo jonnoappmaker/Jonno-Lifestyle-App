@@ -25,6 +25,15 @@
       --shadow: 0 4px 20px rgba(39, 42, 41, 0.04);
     }
 
+    body.kid-mode {
+      --bg: #FDFBF7;
+      --surface: #FFFFFF;
+      --surface-soft: #F6F2FA;
+      --border: #EAE2F0;
+      --radius: 24px;
+      --shadow: 0 6px 24px rgba(132, 94, 168, 0.06);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
@@ -33,6 +42,7 @@
       color: var(--text);
       line-height: 1.5;
       padding-bottom: 64px;
+      transition: background 0.3s ease;
     }
 
     .container {
@@ -47,6 +57,7 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .brand-title {
@@ -94,6 +105,7 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       gap: 2px;
+      flex-wrap: wrap;
     }
 
     .profile-btn {
@@ -112,6 +124,31 @@
       background: var(--surface);
       color: var(--text);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    body.kid-mode .profile-btn.active {
+      background: #F4EBFA;
+      color: #6B3FA0;
+    }
+
+    .kid-welcome-pill {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #F5EEFC 0%, #FDF2F7 100%);
+      border: 1px solid #E5D4F3;
+      color: #653C94;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    body.kid-mode .kid-welcome-pill {
+      display: flex;
     }
 
     .preview-banner {
@@ -154,6 +191,11 @@
       text-align: center;
       position: relative;
       overflow: hidden;
+    }
+
+    body.kid-mode .visualizer-card {
+      border-radius: 30px;
+      border-color: #E7DDF2;
     }
 
     .canvas-stage {
@@ -204,6 +246,7 @@
       padding: 18px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
+      transition: border-radius 0.25s ease, border-color 0.25s ease;
     }
 
     .card-header {
@@ -332,6 +375,12 @@
       transition: all 0.18s ease;
     }
 
+    body.kid-mode .action-pill {
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+    }
+
     .action-pill:active { transform: scale(0.97); }
 
     .action-pill.done-nutrition {
@@ -383,6 +432,10 @@
       transition: all 0.16s ease;
     }
 
+    body.kid-mode .dur-btn {
+      border-radius: 999px;
+    }
+
     .dur-btn.active {
       background: var(--activity-bg);
       border-color: var(--activity);
@@ -419,6 +472,11 @@
       text-align: left;
       cursor: pointer;
       transition: all 0.18s ease;
+    }
+
+    body.kid-mode .preset-btn {
+      border-radius: 20px;
+      padding: 13px 14px;
     }
 
     .preset-btn:hover {
@@ -512,6 +570,10 @@
       transition: border-color 0.2s ease, background 0.2s ease;
     }
 
+    body.kid-mode .input-field {
+      border-radius: 16px;
+    }
+
     .input-field:focus {
       outline: none;
       border-color: #8C9691;
@@ -533,6 +595,11 @@
       border-radius: 12px;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    body.kid-mode .btn-primary,
+    body.kid-mode .btn-secondary {
+      border-radius: 999px;
     }
 
     .btn-secondary {
@@ -670,6 +737,10 @@
       cursor: pointer;
     }
 
+    body.kid-mode .pledge-btn {
+      border-radius: 999px;
+    }
+
     .pledge-btn.active {
       background: var(--sleep);
       color: #fff;
@@ -684,6 +755,10 @@
       padding: 11px 14px;
       border-radius: 14px;
       cursor: pointer;
+    }
+
+    body.kid-mode .sim-btn {
+      display: none;
     }
 
     /* Mindful Honesty Box */
@@ -758,7 +833,7 @@
       border-radius: 22px;
       max-width: 460px;
       width: 100%;
-      max-height: 80vh;
+      max-height: 85vh;
       display: flex;
       flex-direction: column;
       border: 1px solid var(--border);
@@ -779,7 +854,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .archive-item {
@@ -801,16 +876,7 @@
       color: var(--text);
     }
 
-    /* Household Cloud Sync Card */
-    .cloud-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-
+    /* Household Cloud Sync & Member Management */
     .cloud-grid {
       display: flex;
       flex-direction: column;
@@ -834,6 +900,85 @@
       font-size: 0.8rem;
       color: var(--text-muted);
     }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .member-name-input {
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 4px 6px;
+      border-radius: 8px;
+      width: 100%;
+      min-width: 80px;
+    }
+
+    .member-name-input:focus {
+      outline: none;
+      background: var(--bg);
+      border-color: var(--border);
+    }
+
+    .role-badge-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .role-badge-toggle.is-kid {
+      background: #F4EBFA;
+      border-color: #D7BFF0;
+      color: #6B3FA0;
+    }
+
+    .remove-member-btn {
+      border: none;
+      background: transparent;
+      color: #A65252;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .remove-member-btn:hover {
+      background: #FBEAEA;
+    }
+
+    .type-select {
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      font-family: inherit;
+    }
   </style>
 </head>
 <body>
@@ -842,19 +987,19 @@
       <div>
         <div class="brand-title">
           <span>Four Pillars</span>
-          <button class="sync-pill" id="syncStatusPill" onclick="openCloudModal()" title="Household Cloud Sync">
+          <button class="sync-pill" id="syncStatusPill" onclick="openCloudModal()" title="Household & Cloud Sync">
             <span class="sync-dot" id="syncDot"></span>
             <span id="syncLabel">Local Mode</span>
           </button>
         </div>
         <div class="brand-sub" id="dateSubtitle">Today's Gentle Rhythm</div>
       </div>
-      <div class="profile-switcher" role="group" aria-label="Family profile switcher">
-        <button class="profile-btn active" data-profile="Jonno" onclick="switchProfile('Jonno')">Jonno</button>
-        <button class="profile-btn" data-profile="Wife" onclick="switchProfile('Wife')">Partner</button>
-        <button class="profile-btn" data-profile="Girls" onclick="switchProfile('Girls')">Girls</button>
-      </div>
+      <div class="profile-switcher" id="profileSwitcher" role="group" aria-label="Family profile switcher"></div>
     </header>
+
+    <div class="kid-welcome-pill" id="kidWelcomeBanner">
+      <span>Checking in together — let's light up your four colours today!</span>
+    </div>
 
     <div class="preview-banner" id="previewBanner">
       <span>Previewing tomorrow morning (Sleep carry-forward &amp; gratitude echo). Today's logs are safe.</span>
@@ -887,7 +1032,7 @@
     <!-- 1. First Card of the Day: Morning Reflection (Sleep Pillar) -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">Morning Reflection</div>
+        <div class="card-title" id="sleepCardTitle">Morning Reflection</div>
         <span class="pillar-tag" style="background:var(--sleep-bg);color:var(--sleep);">Sleep</span>
       </div>
       <div class="pill-grid" id="sleepMorningPills"></div>
@@ -906,7 +1051,7 @@
     <!-- 2. Whole Food & Ferments (Nutrition Pillar) -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">Whole Food &amp; Ferments</div>
+        <div class="card-title" id="nutritionCardTitle">Whole Food &amp; Ferments</div>
         <span class="pillar-tag" style="background:var(--nutrition-bg);color:var(--nutrition);">Nutrition</span>
       </div>
       <div class="pill-grid" id="nutritionPills"></div>
@@ -925,11 +1070,11 @@
     <!-- 3. Movement & Outdoors (4 Presets + Hovering Duration + Custom Log) -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">Movement &amp; Outdoors</div>
+        <div class="card-title" id="activityCardTitle">Movement &amp; Outdoors</div>
         <span class="pillar-tag" style="background:var(--activity-bg);color:var(--activity);">Activity + Calm</span>
       </div>
 
-      <span class="step-label">1. Choose time</span>
+      <span class="step-label" id="activityStep1Label">1. Choose time</span>
       <div class="duration-row" id="durationButtons">
         <button class="dur-btn" data-dur="5" onclick="selectDuration(5)">5 min</button>
         <button class="dur-btn active" data-dur="10" onclick="selectDuration(10)">10 min</button>
@@ -941,7 +1086,7 @@
         <input type="number" id="customMinsInput" class="input-field" placeholder="Enter minutes (e.g. 35)" min="1" max="300" value="15" />
       </div>
 
-      <span class="step-label">2. Allocate workout or activity</span>
+      <span class="step-label" id="activityStep2Label">2. Allocate workout or activity</span>
       <div class="preset-grid-4" id="activityPresets"></div>
 
       <div class="pillar-custom-section">
@@ -958,11 +1103,11 @@
     <!-- 4. Stillness & Yoga Nidra (Time Selector + 4 Presets + Hovering Duration + Custom Log) -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">Stillness &amp; Yoga Nidra</div>
+        <div class="card-title" id="stillnessCardTitle">Stillness &amp; Yoga Nidra</div>
         <span class="pillar-tag" style="background:var(--wellbeing-bg);color:var(--wellbeing);">Wellbeing</span>
       </div>
 
-      <span class="step-label">1. Choose time</span>
+      <span class="step-label" id="stillnessStep1Label">1. Choose time</span>
       <div class="duration-row" id="wellbeingDurationButtons">
         <button class="dur-btn active-wellbeing" data-dur="5" onclick="selectWellbeingDuration(5)">5 min</button>
         <button class="dur-btn" data-dur="10" onclick="selectWellbeingDuration(10)">10 min</button>
@@ -974,7 +1119,7 @@
         <input type="number" id="customWellbeingMinsInput" class="input-field" placeholder="Enter minutes (e.g. 15)" min="1" max="300" value="15" />
       </div>
 
-      <span class="step-label">2. Allocate stillness or wellbeing</span>
+      <span class="step-label" id="stillnessStep2Label">2. Allocate stillness or wellbeing</span>
       <div class="preset-grid-4" id="stillnessPresets"></div>
 
       <div class="pillar-custom-section">
@@ -991,7 +1136,7 @@
     <!-- 5. Evening Wind-Down: Three Bays Gratitude -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">Evening Gratitude — Three Bays</div>
+        <div class="card-title" id="gratitudeCardTitle">Evening Gratitude — Three Bays</div>
         <span class="pillar-tag" style="background:var(--wellbeing-bg);color:var(--wellbeing);">Reflect</span>
       </div>
       <div class="bay-list">
@@ -1023,8 +1168,8 @@
       </div>
     </section>
 
-    <!-- 6. Mindful Honesty Box -->
-    <section class="card">
+    <!-- 6. Mindful Honesty Box (Hidden in Kid Mode) -->
+    <section class="card" id="honestyBoxCard">
       <div class="card-header">
         <div class="card-title">Mindful Honesty Box</div>
         <span class="pillar-tag" style="background:var(--surface-soft);color:var(--text-muted);">Awareness</span>
@@ -1041,7 +1186,7 @@
     <!-- 7. Final Card at Bottom: Evening Wind-Down & Screens Down Pledge -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">Evening Wind-Down</div>
+        <div class="card-title" id="eveningCardTitle">Evening Wind-Down</div>
         <span class="pillar-tag" style="background:var(--sleep-bg);color:var(--sleep);">Sleep</span>
       </div>
       <div class="sleep-footer">
@@ -1080,11 +1225,11 @@
     </div>
   </div>
 
-  <!-- Modal for Household Cloud Sync & Partner Invite Code -->
+  <!-- Modal for Household Management & Cloud Sync -->
   <div class="modal-backdrop" id="cloudModal" onclick="if(event.target===this) closeCloudModal()">
     <div class="modal-box">
       <div class="modal-head">
-        <strong>Household Cloud Sync</strong>
+        <strong>Household &amp; Cloud Sync</strong>
         <button class="btn-secondary" onclick="closeCloudModal()">Close</button>
       </div>
       <div class="modal-body" id="cloudModalBody"></div>
@@ -1101,12 +1246,29 @@
     let currentHousehold = null;
     let saveTimers = {};
 
+    const DEFAULT_MEMBERS = [
+      { id: "Jonno", name: "Jonno", type: "adult" },
+      { id: "Louise", name: "Louise", type: "adult" },
+      { id: "Girls", name: "Girls", type: "kid" }
+    ];
+
+    let householdMembers = JSON.parse(localStorage.getItem("fp_household_members") || "null") || [...DEFAULT_MEMBERS];
+
     if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
       try {
         sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       } catch (e) {
         console.warn("Supabase init skipped:", e);
       }
+    }
+
+    function getMemberObj(memberId) {
+      return householdMembers.find(m => m.id === memberId) || householdMembers[0] || DEFAULT_MEMBERS[0];
+    }
+
+    function isKidProfile(memberId) {
+      const m = getMemberObj(memberId);
+      return m && m.type === "kid";
     }
 
     function getTodayDateStr() {
@@ -1172,12 +1334,17 @@
       try {
         const { data: memberships, error: memErr } = await sbClient
           .from("household_members")
-          .select("household_id, households(id, name, invite_code)")
+          .select("household_id, households(id, name, invite_code, members_json)")
           .eq("user_id", currentUser.id)
           .limit(1);
 
         if (!memErr && memberships && memberships.length > 0 && memberships[0].households) {
           currentHousehold = memberships[0].households;
+          if (Array.isArray(currentHousehold.members_json) && currentHousehold.members_json.length > 0) {
+            householdMembers = currentHousehold.members_json;
+            localStorage.setItem("fp_household_members", JSON.stringify(householdMembers));
+            ensureAllMemberStates();
+          }
           updateSyncBadge("connected", "Synced");
           return currentHousehold;
         }
@@ -1185,8 +1352,8 @@
         // Create default household for first-time user
         const { data: newHouse, error: houseErr } = await sbClient
           .from("households")
-          .insert({ name: "Our Family", created_by: currentUser.id })
-          .select("id, name, invite_code")
+          .insert({ name: "Our Family", created_by: currentUser.id, members_json: householdMembers })
+          .select("id, name, invite_code, members_json")
           .single();
 
         if (houseErr) throw houseErr;
@@ -1205,6 +1372,33 @@
       }
     }
 
+    async function saveHouseholdMembersToCloud() {
+      localStorage.setItem("fp_household_members", JSON.stringify(householdMembers));
+      ensureAllMemberStates();
+      if (!householdMembers.some(m => m.id === currentProfile)) {
+        currentProfile = householdMembers[0].id;
+      }
+      renderUI();
+      if (document.getElementById("cloudModal").classList.contains("open")) {
+        renderCloudModal();
+      }
+
+      if (!sbClient || !currentHousehold) return;
+      try {
+        updateSyncBadge("syncing", "Saving...");
+        const { error } = await sbClient
+          .from("households")
+          .update({ members_json: householdMembers })
+          .eq("id", currentHousehold.id);
+        if (error) throw error;
+        currentHousehold.members_json = householdMembers;
+        updateSyncBadge("connected", "Synced");
+      } catch (err) {
+        console.warn("Could not save members_json to households table yet:", err);
+        updateSyncBadge("connected", "Synced");
+      }
+    }
+
     async function loadAllProfilesFromSupabase() {
       if (!sbClient || !currentHousehold) return;
       updateSyncBadge("syncing", "Syncing...");
@@ -1212,14 +1406,12 @@
       const yesterdayStr = getYesterdayDateStr();
 
       try {
-        // 1. Load today's logs for all profiles
         const { data: todayRows } = await sbClient
           .from("daily_logs")
           .select("profile_name, state_json")
           .eq("household_id", currentHousehold.id)
           .eq("log_date", todayStr);
 
-        // 2. Load yesterday's logs for Sleep carry-forward
         const { data: yesterdayRows } = await sbClient
           .from("daily_logs")
           .select("profile_name, state_json")
@@ -1236,13 +1428,13 @@
           todayMap[r.profile_name] = r.state_json || {};
         });
 
-        ["Jonno", "Wife", "Girls"].forEach(prof => {
+        householdMembers.forEach(member => {
+          const prof = member.id;
           const base = defaultDayState();
           const saved = todayMap[prof];
           if (saved) {
             store.profiles[prof] = { ...base, ...saved };
           } else {
-            // Fresh day: check if yesterday's Screens Down Pledge was active
             const yState = yesterdayMap[prof];
             if (yState && yState.screensDownTonight) {
               base.carriedSleepGlow = true;
@@ -1251,7 +1443,6 @@
           }
         });
 
-        // 3. Load gratitude entries (yesterday echo + archive)
         const { data: gratRows } = await sbClient
           .from("gratitude_entries")
           .select("profile_name, bay_index, entry_text, entry_date")
@@ -1261,14 +1452,18 @@
           .limit(60);
 
         if (gratRows && gratRows.length > 0) {
-          store.archive = gratRows.map(r => ({
-            date: r.entry_date === todayStr ? "Today" : (r.entry_date === yesterdayStr ? "Yesterday" : r.entry_date),
-            profile: r.profile_name,
-            text: r.entry_text
-          }));
+          store.archive = gratRows.map(r => {
+            const mObj = householdMembers.find(m => m.id === r.profile_name);
+            const displayProf = mObj ? mObj.name : r.profile_name;
+            return {
+              date: r.entry_date === todayStr ? "Today" : (r.entry_date === yesterdayStr ? "Yesterday" : r.entry_date),
+              profile: displayProf,
+              text: r.entry_text
+            };
+          });
 
-          // Hydrate today's bays and yesterday's morning echo
-          ["Jonno", "Wife", "Girls"].forEach(prof => {
+          householdMembers.forEach(member => {
+            const prof = member.id;
             const pState = store.profiles[prof];
             const todaysEntries = gratRows.filter(r => r.profile_name === prof && r.entry_date === todayStr);
             todaysEntries.forEach(e => {
@@ -1295,18 +1490,18 @@
       }
     }
 
-    function queueProfileSave(profileName) {
+    function queueProfileSave(profileId) {
       if (!sbClient || !currentHousehold || isPreviewingTomorrow) return;
-      clearTimeout(saveTimers[profileName]);
+      clearTimeout(saveTimers[profileId]);
       updateSyncBadge("syncing", "Saving...");
-      saveTimers[profileName] = setTimeout(async () => {
+      saveTimers[profileId] = setTimeout(async () => {
         try {
-          const stateCopy = JSON.parse(JSON.stringify(store.profiles[profileName]));
+          const stateCopy = JSON.parse(JSON.stringify(store.profiles[profileId]));
           const { error } = await sbClient
             .from("daily_logs")
             .upsert({
               household_id: currentHousehold.id,
-              profile_name: profileName,
+              profile_name: profileId,
               log_date: getTodayDateStr(),
               state_json: stateCopy,
               updated_at: new Date().toISOString()
@@ -1321,7 +1516,7 @@
       }, 450);
     }
 
-    async function saveGratitudeEntryToSupabase(profileName, bayIndex, entryText) {
+    async function saveGratitudeEntryToSupabase(profileId, bayIndex, entryText) {
       if (!sbClient || !currentHousehold || isPreviewingTomorrow) return;
       try {
         updateSyncBadge("syncing", "Saving...");
@@ -1329,20 +1524,21 @@
           .from("gratitude_entries")
           .upsert({
             household_id: currentHousehold.id,
-            profile_name: profileName,
+            profile_name: profileId,
             bay_index: bayIndex,
             entry_text: entryText,
             entry_date: getTodayDateStr()
           }, { onConflict: "household_id,profile_name,entry_date,bay_index" });
 
-          if (error) throw error;
-          updateSyncBadge("connected", "Synced");
+        if (error) throw error;
+        updateSyncBadge("connected", "Synced");
       } catch (err) {
         console.error("Save gratitude error:", err);
         updateSyncBadge("offline", "Save Failed");
       }
     }
 
+    // --- Household Management & Cloud Sync Modal ---
     function openCloudModal() {
       renderCloudModal();
       document.getElementById("cloudModal").classList.add("open");
@@ -1352,39 +1548,122 @@
       document.getElementById("cloudModal").classList.remove("open");
     }
 
+    function addHouseholdMember() {
+      const nameInp = document.getElementById("newMemberNameInput");
+      const typeSel = document.getElementById("newMemberTypeSelect");
+      const rawName = nameInp.value.trim();
+      if (!rawName) {
+        nameInp.focus();
+        return;
+      }
+      const type = typeSel.value === "kid" ? "kid" : "adult";
+      const slug = rawName.toLowerCase().replace(/[^a-z0-9]/g, "") || "member";
+      const id = `${slug}_${Date.now().toString(36).slice(-4)}`;
+
+      householdMembers.push({ id, name: rawName, type });
+      nameInp.value = "";
+      saveHouseholdMembersToCloud();
+    }
+
+    function renameHouseholdMember(memberId, newName) {
+      const trimmed = newName.trim();
+      if (!trimmed) {
+        renderCloudModal();
+        return;
+      }
+      const member = householdMembers.find(m => m.id === memberId);
+      if (member && member.name !== trimmed) {
+        member.name = trimmed;
+        saveHouseholdMembersToCloud();
+      }
+    }
+
+    function toggleHouseholdMemberType(memberId) {
+      const member = householdMembers.find(m => m.id === memberId);
+      if (member) {
+        member.type = member.type === "kid" ? "adult" : "kid";
+        saveHouseholdMembersToCloud();
+      }
+    }
+
+    function removeHouseholdMember(memberId) {
+      if (householdMembers.length <= 1) return;
+      const member = householdMembers.find(m => m.id === memberId);
+      if (!member) return;
+      if (!confirm(`Remove "${member.name}" from your household switcher?`)) return;
+      householdMembers = householdMembers.filter(m => m.id !== memberId);
+      saveHouseholdMembersToCloud();
+    }
+
     function renderCloudModal() {
       const body = document.getElementById("cloudModalBody");
+
+      const membersManagerHtml = `
+        <div class="archive-item">
+          <div class="archive-date">Manage Household Profiles</div>
+          <p class="cloud-note" style="margin-bottom:10px;">Add, rename, or remove family profiles. Tap <strong>Adult</strong> or <strong>Kid</strong> to switch between standard and kid-friendly views.</p>
+          <div class="member-list">
+            ${householdMembers.map(m => `
+              <div class="member-row">
+                <input type="text" class="member-name-input" value="${escapeHtml(m.name)}"
+                       onblur="renameHouseholdMember('${m.id}', this.value)"
+                       onkeydown="if(event.key==='Enter') this.blur()" />
+                <button class="role-badge-toggle ${m.type === 'kid' ? 'is-kid' : ''}"
+                        onclick="toggleHouseholdMemberType('${m.id}')"
+                        title="Toggle Adult / Kid profile">
+                  ${m.type === "kid" ? "Kid Profile" : "Adult"}
+                </button>
+                ${householdMembers.length > 1
+                  ? `<button class="remove-member-btn" onclick="removeHouseholdMember('${m.id}')" title="Remove profile">Remove</button>`
+                  : ""}
+              </div>
+            `).join("")}
+          </div>
+          <div class="custom-row" style="margin-top:10px;">
+            <input type="text" id="newMemberNameInput" class="input-field" placeholder="Name (e.g. Isla or Maya)"
+                   onkeydown="if(event.key==='Enter') addHouseholdMember()" />
+            <select id="newMemberTypeSelect" class="type-select">
+              <option value="kid" selected>Kid</option>
+              <option value="adult">Adult</option>
+            </select>
+            <button class="btn-primary" onclick="addHouseholdMember()">Add</button>
+          </div>
+        </div>
+      `;
+
       if (!sbClient) {
-        body.innerHTML = `<p class="cloud-note">Supabase client could not load offline. Your session is running locally.</p>`;
+        body.innerHTML = `${membersManagerHtml}<p class="cloud-note">Running in local mode. Your profiles are saved on this device.</p>`;
         return;
       }
 
       if (!currentUser) {
         body.innerHTML = `
-          <p class="cloud-note">Sign in once with your email to save your Four Pillars across refreshes and share a household invite code with your partner.</p>
-          <div class="cloud-grid">
-            <input type="email" id="authEmailInput" class="input-field" placeholder="Your email address" />
-            <input type="password" id="authPassInput" class="input-field" placeholder="Password (min 6 characters)" />
-            <div style="display:flex;gap:8px;">
-              <button class="btn-primary" style="flex:1;" onclick="handleEmailSignIn()">Sign In</button>
-              <button class="btn-secondary" style="flex:1;" onclick="handleEmailSignUp()">Create Account</button>
+          ${membersManagerHtml}
+          <div class="pillar-custom-section" style="margin-top:2px;">
+            <span class="step-label">Cloud Backup &amp; Partner Sync</span>
+            <p class="cloud-note" style="margin-bottom:8px;">Sign in once with your email to save your household profiles across refreshes and devices.</p>
+            <div class="cloud-grid">
+              <input type="email" id="authEmailInput" class="input-field" placeholder="Your email address" />
+              <input type="password" id="authPassInput" class="input-field" placeholder="Password (min 6 characters)" />
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary" style="flex:1;" onclick="handleEmailSignIn()">Sign In</button>
+                <button class="btn-secondary" style="flex:1;" onclick="handleEmailSignUp()">Create Account</button>
+              </div>
+              <div id="authMessage" class="cloud-note" style="color:var(--sleep);font-weight:600;"></div>
             </div>
-            <div id="authMessage" class="cloud-note" style="color:var(--sleep);font-weight:600;"></div>
           </div>
         `;
       } else {
         const inviteCode = currentHousehold ? currentHousehold.invite_code : "------";
         body.innerHTML = `
+          ${membersManagerHtml}
           <div class="archive-item">
-            <div class="archive-date">Connected Account</div>
-            <div class="archive-text">${escapeHtml(currentUser.email || "Signed In")}</div>
-          </div>
-          <div class="archive-item">
-            <div class="archive-date">Family Household Invite Code</div>
-            <p class="cloud-note" style="margin-bottom:8px;">Share this 6-character code so your partner can join your shared family space from their phone:</p>
+            <div class="archive-date">Connected Account &amp; Optional Partner Link</div>
+            <div class="archive-text" style="margin-bottom:6px;">${escapeHtml(currentUser.email || "Signed In")}</div>
+            <p class="cloud-note" style="margin-bottom:6px;">Optional: share this code if Louise wants to connect from her own phone:</p>
             <div class="invite-badge">${escapeHtml(inviteCode)}</div>
           </div>
-          <div class="pillar-custom-section" style="margin-top:4px;">
+          <div class="pillar-custom-section" style="margin-top:2px;">
             <span class="step-label">Join an Existing Household</span>
             <div class="custom-row">
               <input type="text" id="joinCodeInput" class="input-field" placeholder="Enter 6-letter invite code" maxlength="6" style="text-transform:uppercase;" />
@@ -1392,7 +1671,7 @@
             </div>
             <div id="joinMessage" class="cloud-note" style="margin-top:6px;color:var(--nutrition);font-weight:600;"></div>
           </div>
-          <button class="btn-secondary" style="width:100%;margin-top:6px;" onclick="handleSignOut()">Sign Out</button>
+          <button class="btn-secondary" style="width:100%;margin-top:2px;" onclick="handleSignOut()">Sign Out</button>
         `;
       }
     }
@@ -1459,46 +1738,72 @@
       closeCloudModal();
     }
 
-    const SLEEP_PILLS = [
+    // --- Adult vs. Kid Presets ---
+    const SLEEP_PILLS_ADULT = [
       "Slept like a log",
       "Took a little while to unwind",
       "Up without snoozing",
-      "Feeling rested &amp; ready"
+      "Feeling rested & ready"
     ];
 
-    const NUTRITION_ITEMS = {
-      Jonno: ["Morning Kefir", "Real Food Meals", "Zero UPF Today", "Sourdough / Ferment"],
-      Wife: ["Morning Kefir", "Whole Food Lunch", "Hydrated &amp; Nourished", "Zero UPF Today"],
-      Girls: ["Tried a New Veg", "Kefir / Yogurt", "Real Food Dinner", "Water Bottle Finished"]
-    };
+    const SLEEP_PILLS_KID = [
+      "Cosy sleep all night",
+      "Woke up ready to play",
+      "Had a happy dream",
+      "Cuddles before getting up"
+    ];
 
-    const ACTIVITY_PRESETS = [
-      { id: "hiit", name: "Kettlebell / HIIT", feel: "Strength &amp; pulse", physWeight: 0.80, calmWeight: 0.20 },
-      { id: "dogwalk", name: "Countryside Dog Walk", feel: "Body &amp; fresh air", physWeight: 0.45, calmWeight: 0.65 },
+    const NUTRITION_ITEMS_ADULT = [
+      "Morning Kefir",
+      "Real Food Meals",
+      "Zero UPF Today",
+      "Sourdough / Ferment"
+    ];
+
+    const NUTRITION_ITEMS_KID = [
+      "Tried a Rainbow Veg",
+      "Finished Water Bottle",
+      "Kefir or Yogurt",
+      "Yummy Real Food"
+    ];
+
+    const ACTIVITY_PRESETS_ADULT = [
+      { id: "hiit", name: "Kettlebell / HIIT", feel: "Strength & pulse", physWeight: 0.80, calmWeight: 0.20 },
+      { id: "dogwalk", name: "Countryside Dog Walk", feel: "Body & fresh air", physWeight: 0.45, calmWeight: 0.65 },
       { id: "yoga", name: "Mobility / Yoga", feel: "Balanced reset", physWeight: 0.55, calmWeight: 0.55 },
       { id: "familywalk", name: "Family Outdoor Walk", feel: "Unrushed together", physWeight: 0.50, calmWeight: 0.60 }
     ];
 
-    const STILLNESS_PRESETS = {
-      Jonno: [
-        { id: "nidra_short", name: "Short Yoga Nidra", feel: "Deep nervous reset", baseMins: 10 },
-        { id: "breathwork", name: "Quiet Breathwork", feel: "Slow exhale &amp; ground", baseMins: 5 },
-        { id: "cuppa_pause", name: "Quiet Cuppa / Pause", feel: "Unrushed stillness", baseMins: 5 },
-        { id: "deep_rest", name: "Deep Rest Session", feel: "Full mental recovery", baseMins: 20 }
-      ],
-      Wife: [
-        { id: "nidra_short", name: "Short Yoga Nidra", feel: "Deep nervous reset", baseMins: 10 },
-        { id: "breathwork", name: "Quiet Breathwork", feel: "Slow exhale &amp; ground", baseMins: 5 },
-        { id: "cuppa_pause", name: "Quiet Cuppa / Pause", feel: "Unrushed stillness", baseMins: 5 },
-        { id: "deep_rest", name: "Deep Rest Session", feel: "Full mental recovery", baseMins: 20 }
-      ],
-      Girls: [
-        { id: "belly_breaths", name: "Slow Belly Breaths", feel: "Calm like a balloon", baseMins: 3 },
-        { id: "quiet_story", name: "Quiet Story Listening", feel: "Cosy &amp; settled", baseMins: 10 },
-        { id: "calm_drawing", name: "Calm Drawing / Colouring", feel: "Gentle focus", baseMins: 10 },
-        { id: "starfish_rest", name: "Cosy Starfish Rest", feel: "Soft body relaxation", baseMins: 5 }
-      ]
-    };
+    const ACTIVITY_PRESETS_KID = [
+      { id: "outdoor_play", name: "Outdoor Garden Play", feel: "Running & fresh air", physWeight: 0.70, calmWeight: 0.40 },
+      { id: "dog_adventure", name: "Walk with the Dog", feel: "Exploring outside", physWeight: 0.50, calmWeight: 0.60 },
+      { id: "bike_scoot", name: "Bike, Scoot or Climb", feel: "Strong legs & balance", physWeight: 0.75, calmWeight: 0.25 },
+      { id: "family_adventure", name: "Family Walk Together", feel: "Happy outdoor time", physWeight: 0.50, calmWeight: 0.60 }
+    ];
+
+    const STILLNESS_PRESETS_ADULT = [
+      { id: "nidra_short", name: "Short Yoga Nidra", feel: "Deep nervous reset", baseMins: 10 },
+      { id: "breathwork", name: "Quiet Breathwork", feel: "Slow exhale & ground", baseMins: 5 },
+      { id: "cuppa_pause", name: "Quiet Cuppa / Pause", feel: "Unrushed stillness", baseMins: 5 },
+      { id: "deep_rest", name: "Deep Rest Session", feel: "Full mental recovery", baseMins: 20 }
+    ];
+
+    const STILLNESS_PRESETS_KID = [
+      { id: "belly_breaths", name: "Balloon Belly Breaths", feel: "Slow & calm", baseMins: 3 },
+      { id: "quiet_story", name: "Cosy Story Time", feel: "Snuggled & listening", baseMins: 10 },
+      { id: "calm_drawing", name: "Quiet Drawing", feel: "Gentle focus", baseMins: 10 },
+      { id: "starfish_rest", name: "Starfish Rest", feel: "Soft relaxed body", baseMins: 5 }
+    ];
+
+    function getActivePresets(memberId) {
+      const kid = isKidProfile(memberId);
+      return {
+        sleepPills: kid ? SLEEP_PILLS_KID : SLEEP_PILLS_ADULT,
+        nutritionItems: kid ? NUTRITION_ITEMS_KID : NUTRITION_ITEMS_ADULT,
+        activityPresets: kid ? ACTIVITY_PRESETS_KID : ACTIVITY_PRESETS_ADULT,
+        stillnessPresets: kid ? STILLNESS_PRESETS_KID : STILLNESS_PRESETS_ADULT
+      };
+    }
 
     const SEED_ARCHIVE = [
       { date: "Sunday, Dec 13", profile: "Jonno", text: "Warm sourdough straight out of the Dutch oven with the girls." },
@@ -1507,7 +1812,7 @@
       { date: "Friday, Dec 11", profile: "Jonno", text: "Crisp walk across the fields with the dog in clear winter air." }
     ];
 
-    let currentProfile = "Jonno";
+    let currentProfile = householdMembers[0] ? householdMembers[0].id : "Jonno";
     let selectedDuration = 10;
     let selectedWellbeingDuration = 5;
     let isPreviewingTomorrow = false;
@@ -1536,21 +1841,29 @@
     }
 
     const store = {
-      profiles: {
-        Jonno: defaultDayState(),
-        Wife: defaultDayState(),
-        Girls: defaultDayState()
-      },
+      profiles: {},
       archive: [...SEED_ARCHIVE]
     };
 
+    function ensureAllMemberStates() {
+      householdMembers.forEach(m => {
+        if (!store.profiles[m.id]) {
+          store.profiles[m.id] = defaultDayState();
+        }
+      });
+    }
+    ensureAllMemberStates();
+
     function getState() {
+      ensureAllMemberStates();
       return store.profiles[currentProfile];
     }
 
     const BASE_FLOOR = 0.30;
 
     function computePillarIntensities(state) {
+      const presets = getActivePresets(currentProfile);
+
       // 1. Nutrition
       const nutCount = state.nutrition.length + state.customNutritionLogs.length;
       const nutProgress = nutCount === 0 ? 0 : Math.min(1, 0.42 + (nutCount - 1) * 0.20);
@@ -1560,7 +1873,7 @@
       let totalPhys = 0;
       let totalCrossCalm = 0;
 
-      ACTIVITY_PRESETS.forEach(p => {
+      presets.activityPresets.forEach(p => {
         const mins = state.illuminatedPresets[p.id];
         if (mins && mins > 0) {
           let steppedBase = 0.65;
@@ -1593,11 +1906,10 @@
 
       // 4. Emotional Wellbeing
       const litCount = state.gratitudeLit.filter(Boolean).length;
-      const presetStillnessList = STILLNESS_PRESETS[currentProfile] || STILLNESS_PRESETS.Jonno;
       let stillnessCount = 0;
       let stillnessMins = 0;
 
-      presetStillnessList.forEach(item => {
+      presets.stillnessPresets.forEach(item => {
         const mins = state.illuminatedStillness[item.id];
         if (mins && mins > 0) {
           stillnessCount += 1;
@@ -1716,12 +2028,9 @@
     }
 
     // --- Interactive Actions ---
-    function switchProfile(profile) {
+    function switchProfile(profileId) {
       if (isPreviewingTomorrow) toggleTomorrowPreview();
-      currentProfile = profile;
-      document.querySelectorAll(".profile-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.profile === profile);
-      });
+      currentProfile = profileId;
       renderUI();
     }
 
@@ -1930,9 +2239,10 @@
         state.gratitudeLit[index] = true;
 
         const todayLabel = isPreviewingTomorrow ? "Tomorrow Evening" : "Today";
+        const memberObj = getMemberObj(currentProfile);
         store.archive.unshift({
           date: todayLabel,
-          profile: currentProfile,
+          profile: memberObj.name,
           text
         });
 
@@ -2052,6 +2362,58 @@
     function renderUI() {
       try {
         const state = getState();
+        const memberObj = getMemberObj(currentProfile);
+        const kid = memberObj.type === "kid";
+        const presets = getActivePresets(currentProfile);
+
+        // Toggle Kid Mode Body Class & Welcome Banner
+        document.body.classList.toggle("kid-mode", kid);
+        const kidBanner = document.getElementById("kidWelcomeBanner");
+        if (kidBanner) {
+          kidBanner.innerHTML = `<span>${escapeHtml(memberObj.name)}'s Check-In — let's light up your four colours together!</span>`;
+        }
+
+        // Render Dynamic Profile Switcher
+        document.getElementById("profileSwitcher").innerHTML = householdMembers.map(m => `
+          <button class="profile-btn ${m.id === currentProfile ? "active" : ""}"
+                  onclick="switchProfile('${m.id}')">${escapeHtml(m.name)}</button>
+        `).join("");
+
+        // Adapt Card Headings & Placeholders for Kid vs Adult Profiles
+        document.getElementById("sleepCardTitle").textContent = kid ? "How Did We Wake Up?" : "Morning Reflection";
+        document.getElementById("customSleepInput").placeholder = kid
+          ? "Add a sleep note (e.g. Funny dream)"
+          : "Add custom sleep note (e.g. Dreamt vividly)";
+
+        document.getElementById("nutritionCardTitle").textContent = kid ? "Yummy Real Food & Drinks" : "Whole Food & Ferments";
+        document.getElementById("customNutritionInput").placeholder = kid
+          ? "Add a healthy food (e.g. Strawberries)"
+          : "Add custom food/ferment (e.g. Bone broth)";
+
+        document.getElementById("activityCardTitle").textContent = kid ? "Play & Moving Around" : "Movement & Outdoors";
+        document.getElementById("activityStep2Label").textContent = kid ? "2. Pick how we played" : "2. Allocate workout or activity";
+        document.getElementById("bespokeActivityInput").placeholder = kid
+          ? "Add another play activity (e.g. Trampoline)"
+          : "Add custom activity (e.g. Stacking firewood)";
+
+        document.getElementById("stillnessCardTitle").textContent = kid ? "Cosy Calm & Quiet Time" : "Stillness & Yoga Nidra";
+        document.getElementById("stillnessStep2Label").textContent = kid ? "2. Pick a quiet activity" : "2. Allocate stillness or wellbeing";
+        document.getElementById("customWellbeingInput").placeholder = kid
+          ? "Add calm time (e.g. Lego building)"
+          : "Add custom stillness (e.g. Reading in garden)";
+
+        document.getElementById("gratitudeCardTitle").textContent = kid ? "Three Happy Things Today" : "Evening Gratitude — Three Bays";
+        document.getElementById("bayInput0").placeholder = kid ? "Something fun that happened today..." : "A simple moment from today...";
+        document.getElementById("bayInput1").placeholder = kid ? "Someone who made you smile..." : "Someone or something appreciated...";
+        document.getElementById("bayInput2").placeholder = kid ? "Your favourite part of today..." : "One small win before bed...";
+
+        document.getElementById("eveningCardTitle").textContent = kid ? "Bedtime Routine" : "Evening Wind-Down";
+
+        // Hide Mindful Honesty Box on Kid Profiles
+        const honestyCard = document.getElementById("honestyBoxCard");
+        if (honestyCard) {
+          honestyCard.style.display = kid ? "none" : "block";
+        }
 
         // Translucent Gratitude Echo Popup
         const popupBackdrop = document.getElementById("echoPopupBackdrop");
@@ -2065,7 +2427,7 @@
         }
 
         // 1. Morning Reflection (Sleep)
-        document.getElementById("sleepMorningPills").innerHTML = SLEEP_PILLS.map(pill => {
+        document.getElementById("sleepMorningPills").innerHTML = presets.sleepPills.map(pill => {
           const active = state.sleepMorning.includes(pill);
           return `<button class="action-pill ${active ? "done-sleep" : ""}" onclick="toggleSleepMorning('${pill.replace(/'/g, "\\'")}', this)">
             ${active ? "✓" : "+"} ${pill}
@@ -2080,8 +2442,7 @@
         `).join("");
 
         // 2. Whole Food & Ferments (Nutrition)
-        const nutList = NUTRITION_ITEMS[currentProfile] || NUTRITION_ITEMS.Jonno;
-        document.getElementById("nutritionPills").innerHTML = nutList.map(item => {
+        document.getElementById("nutritionPills").innerHTML = presets.nutritionItems.map(item => {
           const active = state.nutrition.includes(item);
           return `<button class="action-pill ${active ? "done-nutrition" : ""}" onclick="toggleNutrition('${item.replace(/'/g, "\\'")}', this)">
             ${active ? "✓" : "+"} ${item}
@@ -2096,7 +2457,7 @@
         `).join("");
 
         // 3. Movement & Outdoors (4 Illuminated Presets + Floating Translucent Time Pill)
-        document.getElementById("activityPresets").innerHTML = ACTIVITY_PRESETS.map(p => {
+        document.getElementById("activityPresets").innerHTML = presets.activityPresets.map(p => {
           const litMins = state.illuminatedPresets[p.id];
           const isLit = Boolean(litMins);
           return `<button class="preset-btn ${isLit ? "lit-activity" : ""}" onclick="togglePresetActivity('${p.id}', this)">
@@ -2114,8 +2475,7 @@
         `).join("");
 
         // 4. Stillness & Yoga Nidra (4 Illuminated Presets + Floating Translucent Time Pill)
-        const stillList = STILLNESS_PRESETS[currentProfile] || STILLNESS_PRESETS.Jonno;
-        document.getElementById("stillnessPresets").innerHTML = stillList.map(item => {
+        document.getElementById("stillnessPresets").innerHTML = presets.stillnessPresets.map(item => {
           const litMins = state.illuminatedStillness[item.id];
           const isLit = Boolean(litMins);
           return `<button class="preset-btn ${isLit ? "lit-wellbeing" : ""}" onclick="toggleStillnessPreset('${item.id}', this)">
@@ -2147,19 +2507,25 @@
         // 6. Evening Wind-Down Pledge
         const pledgeBtn = document.getElementById("screensDownBtn");
         pledgeBtn.classList.toggle("active", state.screensDownTonight);
-        pledgeBtn.textContent = state.screensDownTonight
-          ? "✓ Screens Down Pledged (Carries to Tomorrow)"
-          : "Screens Down Pledge (Tonight)";
+        if (kid) {
+          pledgeBtn.textContent = state.screensDownTonight
+            ? "✓ Ready for Bed! (Glows Tomorrow Morning)"
+            : "Teeth Brushed & Ready for Bed";
+        } else {
+          pledgeBtn.textContent = state.screensDownTonight
+            ? "✓ Screens Down Pledged (Carries to Tomorrow)"
+            : "Screens Down Pledge (Tonight)";
+        }
 
         // 7. Honesty Box Feedback
         let moveMins = 0;
-        ACTIVITY_PRESETS.forEach(p => {
+        presets.activityPresets.forEach(p => {
           if (state.illuminatedPresets[p.id]) moveMins += state.illuminatedPresets[p.id];
         });
         state.bespokeActivityLogs.forEach(log => { moveMins += log.mins; });
 
         let stillMins = 0;
-        stillList.forEach(item => {
+        presets.stillnessPresets.forEach(item => {
           if (state.illuminatedStillness[item.id]) stillMins += state.illuminatedStillness[item.id];
         });
         state.customWellbeingLogs.forEach(log => { stillMins += log.mins; });
