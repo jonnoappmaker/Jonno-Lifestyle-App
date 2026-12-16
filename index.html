@@ -45,6 +45,14 @@
       padding-bottom: 84px;
       transition: background 0.3s ease;
     }
+    #flightCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9800;
+    }
     .container { max-width: 540px; margin: 0 auto; padding: 16px 16px 40px; position: relative; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
     .brand-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
@@ -183,6 +191,8 @@
   </style>
 </head>
 <body>
+  <canvas id="flightCanvas"></canvas>
+
   <button class="fab-customise" id="customiseToggleBtn" onclick="toggleCustomiseMode()">
     <span id="customiseBtnIcon">⚙</span> <span id="customiseBtnText">Customise App</span>
   </button>
@@ -234,8 +244,8 @@
         <div class="pill-grid" id="sleepMorningPills"></div>
         <div class="pillar-custom-section">
           <div class="custom-row">
-            <input type="text" id="customSleepInput" class="input-field" placeholder="Add custom sleep note" onkeydown="if(event.key==='Enter') addCustomSleep()" />
-            <button class="btn-primary" onclick="addCustomSleep()">Log</button>
+            <input type="text" id="customSleepInput" class="input-field" placeholder="Add custom sleep note" onkeydown="if(event.key==='Enter') addCustomSleep(event)" />
+            <button class="btn-primary" onclick="addCustomSleep(event)">Log</button>
           </div>
           <div class="custom-chips-row" id="customSleepChips"></div>
         </div>
@@ -253,8 +263,8 @@
         <div class="pill-grid" id="nutritionPills"></div>
         <div class="pillar-custom-section">
           <div class="custom-row">
-            <input type="text" id="customNutritionInput" class="input-field" placeholder="Add custom food/ferment" onkeydown="if(event.key==='Enter') addCustomNutrition()" />
-            <button class="btn-primary" onclick="addCustomNutrition()">Log</button>
+            <input type="text" id="customNutritionInput" class="input-field" placeholder="Add custom food/ferment" onkeydown="if(event.key==='Enter') addCustomNutrition(event)" />
+            <button class="btn-primary" onclick="addCustomNutrition(event)">Log</button>
           </div>
           <div class="custom-chips-row" id="customNutritionChips"></div>
         </div>
@@ -283,8 +293,8 @@
         <div class="preset-grid-4" id="activityPresets"></div>
         <div class="pillar-custom-section">
           <div class="custom-row">
-            <input type="text" id="bespokeActivityInput" class="input-field" placeholder="Add custom activity" onkeydown="if(event.key==='Enter') logBespokeActivity()" />
-            <button class="btn-primary" onclick="logBespokeActivity()">Log</button>
+            <input type="text" id="bespokeActivityInput" class="input-field" placeholder="Add custom activity" onkeydown="if(event.key==='Enter') logBespokeActivity(event)" />
+            <button class="btn-primary" onclick="logBespokeActivity(event)">Log</button>
           </div>
           <div class="custom-chips-row" id="customActivityChips"></div>
         </div>
@@ -316,8 +326,8 @@
         <div class="preset-grid-4" id="stillnessPresets"></div>
         <div class="pillar-custom-section">
           <div class="custom-row">
-            <input type="text" id="customWellbeingInput" class="input-field" placeholder="Add custom stillness" onkeydown="if(event.key==='Enter') addCustomWellbeing()" />
-            <button class="btn-primary" onclick="addCustomWellbeing()">Log</button>
+            <input type="text" id="customWellbeingInput" class="input-field" placeholder="Add custom stillness" onkeydown="if(event.key==='Enter') addCustomWellbeing(event)" />
+            <button class="btn-primary" onclick="addCustomWellbeing(event)">Log</button>
           </div>
           <div class="custom-chips-row" id="customWellbeingChips"></div>
         </div>
@@ -338,7 +348,7 @@
           <div class="bay-row"><span class="bay-num" id="bayBadge2">3</span><input type="text" class="input-field" id="bayInput2" placeholder="One small win before bed..." onblur="handleGratitudeLeave(2, this)" onkeydown="if(event.key==='Enter') this.blur()" /></div>
         </div>
         <div class="gratitude-actions">
-          <button class="paper-grat-btn" onclick="logOfflinePaperGratitude()">✍ I wrote mine on paper</button>
+          <button class="paper-grat-btn" onclick="logOfflinePaperGratitude(event)">✍ I wrote mine on paper</button>
           <button class="btn-secondary" onclick="openHardDayModal()">I'm having a hard day</button>
           <button class="btn-secondary" onclick="openVaultModal()">Gratitude Vault</button>
         </div>
@@ -387,7 +397,7 @@
       </div>
       <div class="card-content-wrap">
         <div class="sleep-footer">
-          <button class="pledge-btn" id="screensDownBtn" onclick="toggleScreensDown()">Screens Down Pledge (Tonight)</button>
+          <button class="pledge-btn" id="screensDownBtn" onclick="toggleScreensDown(event)">Screens Down Pledge (Tonight)</button>
           <button class="sim-btn" id="simTomorrowBtn" onclick="toggleTomorrowPreview()">Simulate Tomorrow Morning</button>
         </div>
       </div>
@@ -551,6 +561,109 @@
     let isPreviewingTomorrow = false;
     let savedSnapshot = null;
 
+    /* Button-Press Floating Radial Glow System */
+    const flightCanvas = document.getElementById("flightCanvas");
+    const flightCtx = flightCanvas ? flightCanvas.getContext("2d") : null;
+    let activeFlights = [];
+
+    const PILLAR_FLIGHT_META = {
+      nutrition: { rgb: [42, 168, 112], qx: -0.18, qy: -0.16 },
+      activity:  { rgb: [242, 122, 38], qx:  0.18, qy: -0.16 },
+      sleep:     { rgb: [74, 102, 212], qx: -0.18, qy:  0.16 },
+      wellbeing: { rgb: [214, 88, 148], qx:  0.18, qy:  0.16 }
+    };
+
+    function resizeFlightCanvas() {
+      if (!flightCanvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      flightCanvas.width = window.innerWidth * dpr;
+      flightCanvas.height = window.innerHeight * dpr;
+      if (flightCtx) flightCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeFlightCanvas);
+    resizeFlightCanvas();
+
+    function spawnFloatingGlow(sourceElOrEvent, pillarKey) {
+      const meta = PILLAR_FLIGHT_META[pillarKey] || PILLAR_FLIGHT_META.wellbeing;
+      const stage = document.querySelector(".canvas-stage");
+      if (!stage) return;
+
+      let startX = window.innerWidth / 2;
+      let startY = window.innerHeight * 0.6;
+
+      if (sourceElOrEvent) {
+        if (typeof sourceElOrEvent.clientX === "number" && sourceElOrEvent.clientX > 0) {
+          startX = sourceElOrEvent.clientX;
+          startY = sourceElOrEvent.clientY;
+        } else {
+          const targetEl = sourceElOrEvent.currentTarget || sourceElOrEvent;
+          if (targetEl && typeof targetEl.getBoundingClientRect === "function") {
+            const rect = targetEl.getBoundingClientRect();
+            startX = rect.left + rect.width / 2;
+            startY = rect.top + rect.height / 2;
+          }
+        }
+      }
+
+      const stageRect = stage.getBoundingClientRect();
+      const targetX = stageRect.left + stageRect.width * (0.5 + meta.qx);
+      const targetY = stageRect.top + stageRect.height * (0.5 + meta.qy);
+
+      activeFlights.push({
+        startX,
+        startY,
+        targetX,
+        targetY,
+        rgb: meta.rgb,
+        born: performance.now(),
+        hoverMs: 360,
+        driftMs: 1350
+      });
+    }
+
+    function renderFlightOrbs(now) {
+      if (!flightCtx) return;
+      flightCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (activeFlights.length === 0) return;
+
+      activeFlights = activeFlights.filter(f => (now - f.born) < (f.hoverMs + f.driftMs));
+
+      activeFlights.forEach(f => {
+        const elapsed = now - f.born;
+        const [r, g, b] = f.rgb;
+        let x, y, radius, alpha;
+
+        if (elapsed <= f.hoverMs) {
+          // Hover and bloom gently right over the button press
+          const p = elapsed / f.hoverMs;
+          const easeBloom = 1 - Math.pow(1 - p, 2);
+          x = f.startX;
+          y = f.startY - p * 8;
+          radius = 36 + easeBloom * 46;
+          alpha = 0.25 + easeBloom * 0.42;
+        } else {
+          // Drift smoothly upward along a gentle arc to land on the main radial glow
+          const p = Math.min(1, (elapsed - f.hoverMs) / f.driftMs);
+          const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          const arcOffset = Math.sin(p * Math.PI) * 26;
+          x = f.startX + (f.targetX - f.startX) * ease + (f.startX > f.targetX ? arcOffset : -arcOffset);
+          y = (f.startY - 8) + (f.targetY - (f.startY - 8)) * ease;
+          radius = 82 - p * 26;
+          alpha = p > 0.72 ? 0.67 * (1 - (p - 0.72) / 0.28) : 0.67;
+        }
+
+        const grad = flightCtx.createRadialGradient(x, y, 0, x, y, radius);
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`);
+        grad.addColorStop(0.52, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.48).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        flightCtx.fillStyle = grad;
+        flightCtx.beginPath();
+        flightCtx.arc(x, y, radius, 0, Math.PI * 2);
+        flightCtx.fill();
+      });
+    }
+
     function getTodayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -669,21 +782,26 @@
     }
 
     /* 1. Sleep Handlers */
-    function toggleSleepMorning(label) {
+    function toggleSleepMorning(label, ev) {
       const st = getState();
       const idx = st.sleepMorning.indexOf(label);
-      if (idx === -1) st.sleepMorning.push(label);
-      else st.sleepMorning.splice(idx, 1);
+      if (idx === -1) {
+        st.sleepMorning.push(label);
+        spawnFloatingGlow(ev, "sleep");
+      } else {
+        st.sleepMorning.splice(idx, 1);
+      }
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    function addCustomSleep() {
+    function addCustomSleep(ev) {
       const input = document.getElementById("customSleepInput");
       const val = input.value.trim();
       if (!val) return;
       const st = getState();
       st.customSleepLogs.push(val);
+      spawnFloatingGlow(ev || input, "sleep");
       input.value = "";
       queueProfileSave(currentProfile);
       renderUI();
@@ -696,29 +814,35 @@
       renderUI();
     }
 
-    function toggleScreensDown() {
+    function toggleScreensDown(ev) {
       const st = getState();
       st.screensDownTonight = !st.screensDownTonight;
+      if (st.screensDownTonight) spawnFloatingGlow(ev, "sleep");
       queueProfileSave(currentProfile);
       renderUI();
     }
 
     /* 2. Nutrition Handlers */
-    function toggleNutrition(label) {
+    function toggleNutrition(label, ev) {
       const st = getState();
       const idx = st.nutrition.indexOf(label);
-      if (idx === -1) st.nutrition.push(label);
-      else st.nutrition.splice(idx, 1);
+      if (idx === -1) {
+        st.nutrition.push(label);
+        spawnFloatingGlow(ev, "nutrition");
+      } else {
+        st.nutrition.splice(idx, 1);
+      }
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    function addCustomNutrition() {
+    function addCustomNutrition(ev) {
       const input = document.getElementById("customNutritionInput");
       const val = input.value.trim();
       if (!val) return;
       const st = getState();
       st.customNutritionLogs.push(val);
+      spawnFloatingGlow(ev || input, "nutrition");
       input.value = "";
       queueProfileSave(currentProfile);
       renderUI();
@@ -732,23 +856,25 @@
     }
 
     /* 3. Movement & Outdoors Handlers */
-    function toggleActivityPreset(presetId) {
+    function toggleActivityPreset(presetId, ev) {
       const st = getState();
       if (st.illuminatedPresets[presetId]) {
         delete st.illuminatedPresets[presetId];
       } else {
         st.illuminatedPresets[presetId] = { mins: getActiveMinutes() };
+        spawnFloatingGlow(ev, "activity");
       }
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    function logBespokeActivity() {
+    function logBespokeActivity(ev) {
       const input = document.getElementById("bespokeActivityInput");
       const val = input.value.trim();
       if (!val) return;
       const st = getState();
       st.bespokeActivityLogs.push({ label: val, mins: getActiveMinutes() });
+      spawnFloatingGlow(ev || input, "activity");
       input.value = "";
       queueProfileSave(currentProfile);
       renderUI();
@@ -762,23 +888,25 @@
     }
 
     /* 4. Stillness & Wellbeing Handlers */
-    function toggleStillnessPreset(presetId) {
+    function toggleStillnessPreset(presetId, ev) {
       const st = getState();
       if (st.illuminatedStillness[presetId]) {
         delete st.illuminatedStillness[presetId];
       } else {
         st.illuminatedStillness[presetId] = { mins: getActiveWellbeingMinutes() };
+        spawnFloatingGlow(ev, "wellbeing");
       }
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    function addCustomWellbeing() {
+    function addCustomWellbeing(ev) {
       const input = document.getElementById("customWellbeingInput");
       const val = input.value.trim();
       if (!val) return;
       const st = getState();
       st.customWellbeingLogs.push({ label: val, mins: getActiveWellbeingMinutes() });
+      spawnFloatingGlow(ev || input, "wellbeing");
       input.value = "";
       queueProfileSave(currentProfile);
       renderUI();
@@ -801,12 +929,13 @@
       if (text && !wasLit) {
         const memberName = householdMembers.find(m => m.id === currentProfile)?.name || currentProfile;
         store.archive.unshift({ date: "Today", profile: memberName, text });
+        spawnFloatingGlow(el, "wellbeing");
       }
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    function logOfflinePaperGratitude() {
+    function logOfflinePaperGratitude(ev) {
       const st = getState();
       st.paperGratitudeLogged = true;
       st.gratitudeLit = [true, true, true];
@@ -817,6 +946,7 @@
       ];
       const memberName = householdMembers.find(m => m.id === currentProfile)?.name || currentProfile;
       store.archive.unshift({ date: "Today", profile: memberName, text: "Offline bedside paper gratitude reflection" });
+      spawnFloatingGlow(ev, "wellbeing");
       queueProfileSave(currentProfile);
       renderUI();
     }
@@ -919,7 +1049,7 @@
       document.getElementById("echoPopupBackdrop").classList.add("hidden");
     }
 
-    /* Visualizer Math & Canvas Engine (Restored Upward-Drifting Radial Glow + Spatial Blooms) */
+    /* Visualizer Math & Canvas Engine */
     function computePillarIntensities(state) {
       const BASE_FLOOR = 0.05;
 
@@ -983,7 +1113,7 @@
         { dx: 74, dy: 64, rgb: [214, 88, 148], val: smoothIntensities.wellbeing }
       ];
 
-      // 1. Slow upward-drifting large radial glows (~11.8s cycle) rising gently to land on the main glow
+      // 1. Slow ambient mist currents (~11.8s cycle)
       const cycleDuration = 11.8;
       pillars.forEach((p, idx) => {
         const phase = ((t / cycleDuration) + idx * 0.25) % 1;
@@ -1024,6 +1154,7 @@
       smoothIntensities.sleep += (target.sleep - smoothIntensities.sleep) * 0.065;
       smoothIntensities.wellbeing += (target.wellbeing - smoothIntensities.wellbeing) * 0.065;
       if (mainCtx) paintRadialScene(mainCtx, mainCanvas.width, mainCanvas.height, t);
+      renderFlightOrbs(now);
       requestAnimationFrame(renderLoop);
     }
 
@@ -1044,7 +1175,7 @@
         : SLEEP_WORD_BANKS_ADULT[wordBankIdx.sleep % SLEEP_WORD_BANKS_ADULT.length];
       document.getElementById("sleepMorningPills").innerHTML = sleepBank.map(p => {
         const active = state.sleepMorning.includes(p);
-        return `<button class="action-pill ${active ? "done-sleep" : ""}" onclick="toggleSleepMorning('${p.replace(/'/g, "\\'")}')">${active ? "✓" : "+"} ${p}</button>`;
+        return `<button class="action-pill ${active ? "done-sleep" : ""}" onclick="toggleSleepMorning('${p.replace(/'/g, "\\'")}', event)">${active ? "✓" : "+"} ${p}</button>`;
       }).join("");
       document.getElementById("customSleepChips").innerHTML = state.customSleepLogs.map((txt, idx) =>
         `<span class="custom-chip chip-sleep">${txt}<button class="chip-remove" onclick="removeCustomSleep(${idx})">×</button></span>`
@@ -1054,7 +1185,7 @@
       const nutList = kid ? NUTRITION_KID : NUTRITION_ADULT;
       document.getElementById("nutritionPills").innerHTML = nutList.map(p => {
         const active = state.nutrition.includes(p);
-        return `<button class="action-pill ${active ? "done-nutrition" : ""}" onclick="toggleNutrition('${p.replace(/'/g, "\\'")}')">${active ? "✓" : "+"} ${p}</button>`;
+        return `<button class="action-pill ${active ? "done-nutrition" : ""}" onclick="toggleNutrition('${p.replace(/'/g, "\\'")}', event)">${active ? "✓" : "+"} ${p}</button>`;
       }).join("");
       document.getElementById("customNutritionChips").innerHTML = state.customNutritionLogs.map((txt, idx) =>
         `<span class="custom-chip chip-nutrition">${txt}<button class="chip-remove" onclick="removeCustomNutrition(${idx})">×</button></span>`
@@ -1065,7 +1196,7 @@
       document.getElementById("activityPresets").innerHTML = actList.map(p => {
         const lit = state.illuminatedPresets[p.id];
         return `
-          <button class="preset-btn ${lit ? "lit-activity" : ""}" onclick="toggleActivityPreset('${p.id}')">
+          <button class="preset-btn ${lit ? "lit-activity" : ""}" onclick="toggleActivityPreset('${p.id}', event)">
             ${lit ? `<span class="floating-time-pill">${lit.mins}m</span>` : ""}
             <span class="preset-name">${p.name}</span>
             <span class="preset-feel">${p.feel}</span>
@@ -1082,7 +1213,7 @@
       document.getElementById("stillnessPresets").innerHTML = stillBank.map(p => {
         const lit = state.illuminatedStillness[p.id];
         return `
-          <button class="preset-btn ${lit ? "lit-wellbeing" : ""}" onclick="toggleStillnessPreset('${p.id}')">
+          <button class="preset-btn ${lit ? "lit-wellbeing" : ""}" onclick="toggleStillnessPreset('${p.id}', event)">
             ${lit ? `<span class="floating-time-pill wellbeing-pill">${lit.mins}m</span>` : ""}
             <span class="preset-name">${p.name}</span>
             <span class="preset-feel">${p.feel}</span>
