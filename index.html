@@ -6,8 +6,6 @@
   <title>Four Pillars — Daily Rhythm</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#ffffff">
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#ffffff">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -17,19 +15,14 @@
       --text: #272A29;
       --text-muted: #686E6B;
       --border: #E6E2D8;
-
       --nutrition: #2E9E6B;
       --nutrition-bg: #E8F5EF;
-
       --activity: #E87424;
       --activity-bg: #FBEFE6;
-
       --sleep: #4862C8;
       --sleep-bg: #ECEFFA;
-
       --wellbeing: #C8568C;
       --wellbeing-bg: #F9ECF2;
-
       --radius: 18px;
       --shadow: 0 4px 20px rgba(39, 42, 41, 0.04);
       --customise-accent: #15803d;
@@ -49,7 +42,6 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 84px;
       padding-bottom: 84px;
       transition: background 0.3s ease;
     }
@@ -201,7 +193,6 @@
         <div class="brand-title">
           <span>Four Pillars</span>
           <button class="sync-pill" id="syncStatusPill" onclick="openCloudModal()" title="Household &amp; Cloud Sync">
-          <button class="sync-pill" id="syncStatusPill" onclick="openCloudModal()" title="Household &amp; Cloud Sync">
             <span class="sync-dot" id="syncDot"></span>
             <span id="syncLabel">Local Mode</span>
           </button>
@@ -227,15 +218,9 @@
         <div class="pillar-corner tr">Physical Activity<span class="corner-dot" style="background:var(--activity)"></span></div>
         <div class="pillar-corner bl"><span class="corner-dot" style="background:var(--sleep)"></span>Sleep</div>
         <div class="pillar-corner br">Emotional Wellbeing<span class="corner-dot" style="background:var(--wellbeing)"></span></div>
-        <div class="pillar-corner tl"><span class="corner-dot" style="background:var(--nutrition)"></span>Nutrition</div>
-        <div class="pillar-corner tr">Physical Activity<span class="corner-dot" style="background:var(--activity)"></span></div>
-        <div class="pillar-corner bl"><span class="corner-dot" style="background:var(--sleep)"></span>Sleep</div>
-        <div class="pillar-corner br">Emotional Wellbeing<span class="corner-dot" style="background:var(--wellbeing)"></span></div>
       </div>
     </section>
 
-    <!-- 1. Morning Reflection (Sleep) -->
-    <section class="card" id="sleepCard">
     <!-- 1. Morning Reflection (Sleep) -->
     <section class="card" id="sleepCard">
       <div class="card-header">
@@ -260,8 +245,6 @@
 
     <!-- 2. Nutrition -->
     <section class="card" id="nutritionCard">
-    <!-- 2. Nutrition -->
-    <section class="card" id="nutritionCard">
       <div class="card-header">
         <div class="card-title" id="nutritionCardTitle">Whole Food &amp; Ferments</div>
         <span class="pillar-tag" style="background:var(--nutrition-bg);color:var(--nutrition);">Nutrition</span>
@@ -279,8 +262,6 @@
       <div class="customise-card-overlay" onclick="openCardCustomiser('nutrition')">✎ Customise Nutrition Items</div>
     </section>
 
-    <!-- 3. Movement & Outdoors -->
-    <section class="card" id="activityCard">
     <!-- 3. Movement & Outdoors -->
     <section class="card" id="activityCard">
       <div class="card-header">
@@ -311,8 +292,6 @@
       <div class="customise-card-overlay" onclick="openCardCustomiser('activity')">✎ Customise Movement Presets</div>
     </section>
 
-    <!-- 4. Stillness & Yoga Nidra -->
-    <section class="card" id="stillnessCard">
     <!-- 4. Stillness & Yoga Nidra -->
     <section class="card" id="stillnessCard">
       <div class="card-header">
@@ -346,8 +325,6 @@
       <div class="customise-card-overlay" onclick="openCardCustomiser('stillness')">✎ Customise Stillness Presets</div>
     </section>
 
-    <!-- 5. Evening Gratitude — Three Bays -->
-    <section class="card" id="gratitudeCard">
     <!-- 5. Evening Gratitude — Three Bays -->
     <section class="card" id="gratitudeCard">
       <div class="card-header">
@@ -403,17 +380,11 @@
     </section>
 
     <!-- 7. Evening Wind-Down & Pledge -->
-    <!-- 7. Evening Wind-Down & Pledge -->
     <section class="card">
       <div class="card-header">
         <div class="card-title" id="eveningCardTitle">Evening Wind-Down</div>
         <span class="pillar-tag" style="background:var(--sleep-bg);color:var(--sleep);">Sleep</span>
       </div>
-      <div class="card-content-wrap">
-        <div class="sleep-footer">
-          <button class="pledge-btn" id="screensDownBtn" onclick="toggleScreensDown()">Screens Down Pledge (Tonight)</button>
-          <button class="sim-btn" id="simTomorrowBtn" onclick="toggleTomorrowPreview()">Simulate Tomorrow Morning</button>
-        </div>
       <div class="card-content-wrap">
         <div class="sleep-footer">
           <button class="pledge-btn" id="screensDownBtn" onclick="toggleScreensDown()">Screens Down Pledge (Tonight)</button>
@@ -436,16 +407,11 @@
 
   <!-- Generic Modal -->
   <div class="modal-backdrop" id="genericModal" onclick="if(event.target===this) closeGenericModal()">
-  <!-- Generic Modal -->
-  <div class="modal-backdrop" id="genericModal" onclick="if(event.target===this) closeGenericModal()">
     <div class="modal-box">
       <div class="modal-head">
         <strong id="modalHeaderTitle">Title</strong>
         <button class="btn-secondary" onclick="closeGenericModal()">Close</button>
-        <strong id="modalHeaderTitle">Title</strong>
-        <button class="btn-secondary" onclick="closeGenericModal()">Close</button>
       </div>
-      <div class="modal-body" id="modalGenericBody"></div>
       <div class="modal-body" id="modalGenericBody"></div>
     </div>
   </div>
@@ -469,7 +435,6 @@
     let currentUser = null;
     let currentHousehold = null;
     let saveTimers = {};
-    let isCustomiseMode = false;
     let isCustomiseMode = false;
 
     const DEFAULT_MEMBERS = [
@@ -714,7 +679,6 @@
     }
 
     function addCustomSleep() {
-    function addCustomSleep() {
       const input = document.getElementById("customSleepInput");
       const val = input.value.trim();
       if (!val) return;
@@ -750,7 +714,6 @@
     }
 
     function addCustomNutrition() {
-    function addCustomNutrition() {
       const input = document.getElementById("customNutritionInput");
       const val = input.value.trim();
       if (!val) return;
@@ -781,7 +744,6 @@
     }
 
     function logBespokeActivity() {
-    function logBespokeActivity() {
       const input = document.getElementById("bespokeActivityInput");
       const val = input.value.trim();
       if (!val) return;
@@ -811,7 +773,6 @@
       renderUI();
     }
 
-    function addCustomWellbeing() {
     function addCustomWellbeing() {
       const input = document.getElementById("customWellbeingInput");
       const val = input.value.trim();
@@ -944,8 +905,10 @@
           document.getElementById("echoPopupBackdrop").classList.remove("hidden");
         }
       } else {
-        store.profiles[currentProfile] = savedSnapshot;
-        savedSnapshot = null;
+        if (savedSnapshot) {
+          store.profiles[currentProfile] = savedSnapshot;
+          savedSnapshot = null;
+        }
         isPreviewingTomorrow = false;
         dismissGratitudeEcho();
         renderUI();
