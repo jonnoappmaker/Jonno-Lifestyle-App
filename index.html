@@ -103,6 +103,8 @@
     .action-pill.done-sleep { background: var(--sleep-bg); border-color: var(--sleep); color: #2E3F85; }
     .action-pill.done-wellbeing { background: var(--wellbeing-bg); border-color: var(--wellbeing); color: #7A3254; }
     .step-label { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; display: block; }
+    .sleep-sub-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 10px 0 6px; display: block; }
+    .sleep-sub-label:first-child { margin-top: 0; }
     .duration-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
     .dur-btn { border: 1.5px solid var(--border); background: var(--bg); color: var(--text); border-radius: 12px; padding: 9px 6px; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.16s ease; }
     body.kid-mode .dur-btn { border-radius: 999px; }
@@ -207,17 +209,17 @@
             <span id="syncLabel">Local Mode</span>
           </button>
         </div>
-        <div class="brand-sub" id="dateSubtitle">Today's Gentle Rhythm</div>
+        <div class="brand-sub" id="dateSubtitle">Last 24 Hours · Gentle Rhythm</div>
       </div>
       <div class="profile-switcher" id="profileSwitcher" role="group" aria-label="Family profile switcher"></div>
     </header>
 
     <div class="kid-welcome-pill" id="kidWelcomeBanner">
-      <span>Checking in together — let's light up your four colours today!</span>
+      <span>Checking in together — let's light up your four colours!</span>
     </div>
 
     <div class="preview-banner" id="previewBanner">
-      <span>Previewing tomorrow morning (Sleep carry-forward &amp; gratitude echo). Today's logs are safe.</span>
+      <span>Previewing tomorrow morning (Sleep carry-forward &amp; gratitude echo). Your live logs are safe.</span>
       <button class="exit-preview-btn" onclick="toggleTomorrowPreview()">Exit Preview</button>
     </div>
 
@@ -231,20 +233,20 @@
       </div>
     </section>
 
-    <!-- 1. Morning Reflection (Sleep) -->
+    <!-- 1. Sleep & Hygiene (50/50: 2 Positive Statements + 2 Hygiene Actions) -->
     <section class="card" id="sleepCard">
       <div class="card-header">
-        <div class="card-title" id="sleepCardTitle">Morning Reflection</div>
+        <div class="card-title" id="sleepCardTitle">Sleep &amp; Hygiene</div>
         <div class="header-actions">
           <button class="regen-words-btn" onclick="cycleWordBank('sleep')" title="Cycle suggestion words">↻ Try different words</button>
           <span class="pillar-tag" style="background:var(--sleep-bg);color:var(--sleep);">Sleep</span>
         </div>
       </div>
       <div class="card-content-wrap">
-        <div class="pill-grid" id="sleepMorningPills"></div>
+        <div id="sleepMorningPills"></div>
         <div class="pillar-custom-section">
           <div class="custom-row">
-            <input type="text" id="customSleepInput" class="input-field" placeholder="Add custom sleep note" onkeydown="if(event.key==='Enter') addCustomSleep(event)" />
+            <input type="text" id="customSleepInput" class="input-field" placeholder="Add custom sleep note or habit" onkeydown="if(event.key==='Enter') addCustomSleep(event)" />
             <button class="btn-primary" onclick="addCustomSleep(event)">Log</button>
           </div>
           <div class="custom-chips-row" id="customSleepChips"></div>
@@ -441,6 +443,9 @@
     const SUPABASE_URL = "https://bflotwcekuajliqbffmf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_jl21f1N2JA3oC_GCIF42hQ_-IgQy-d4";
 
+    const ROLLING_WINDOW_MS = 24 * 60 * 60 * 1000;
+    const REFRESH_AFTER_MS = 12 * 60 * 60 * 1000;
+
     let sbClient = null;
     let currentUser = null;
     let currentHousehold = null;
@@ -464,18 +469,43 @@
       }
     }
 
+    /* 50/50 Sleep Preset Banks: 2 positive statements + 2 sleep hygiene actions per bank */
     const SLEEP_WORD_BANKS_ADULT = [
-      ["Slept like a log", "Took a little while to unwind", "Up without snoozing", "Feeling rested & ready"],
-      ["Deep slow sleep", "Woke up before the alarm", "Drifted off easily", "Gentle slow morning start"],
-      ["Solid 7+ hours", "Night waking but easy return", "Calm morning tea", "Ready for a productive day"],
-      ["Fresh winter waking", "Quiet bedroom reset", "Clear mind early", "Warm stretch before coffee"]
+      {
+        statements: ["Slept like a log", "Up without snoozing"],
+        actions: ["In bed before 10:00 pm", "Low warm lighting tonight"]
+      },
+      {
+        statements: ["Deep slow sleep", "Woke feeling refreshed"],
+        actions: ["No TV/screens 1hr before bed", "Phone left outside bedroom"]
+      },
+      {
+        statements: ["Solid 7+ hours", "Clear mind early"],
+        actions: ["Cool, dark bedroom reset", "Morning daylight outside"]
+      },
+      {
+        statements: ["Drifted off easily", "Restorative afternoon nap"],
+        actions: ["No caffeine after 2:00 pm", "Warm shower or bath before bed"]
+      }
     ];
 
     const SLEEP_WORD_BANKS_KID = [
-      ["Cosy sleep all night", "Woke up ready to play", "Had a happy dream", "Cuddles before getting up"],
-      ["Jumped straight out of bed", "Snuggled like a teddy", "Ready for breakfast fun", "Smiley morning eyes"],
-      ["Dreamt of adventures", "Cosy duvet cocoon", "Singing in the morning", "Ready to see family"],
-      ["Super strong morning", "Happy warm wakeup", "Big stretch like a cat", "Ready to laugh today"]
+      {
+        statements: ["Cosy sleep all night", "Woke up ready to play"],
+        actions: ["Pyjamas & teeth done early", "Stories instead of TV"]
+      },
+      {
+        statements: ["Had a happy dream", "Smiley morning eyes"],
+        actions: ["Warm milky drink", "Cosy dark room ready"]
+      },
+      {
+        statements: ["Snuggled like a teddy", "Ready for breakfast fun"],
+        actions: ["Quiet reading time", "Big cuddle before lights out"]
+      },
+      {
+        statements: ["Super strong morning", "Gentle afternoon rest"],
+        actions: ["Played outside in the light", "Teddy tucked in beside me"]
+      }
     ];
 
     const NUTRITION_ADULT = ["Morning Kefir", "Sourdough & Real Butter", "Whole-Food Meal", "Hydrated & Sugar-Free"];
@@ -549,6 +579,57 @@
       ]
     ];
 
+    /* Rolling 24-Hour Helpers */
+    function isWithin24h(ts) {
+      return typeof ts === "number" && (Date.now() - ts) < ROLLING_WINDOW_MS;
+    }
+
+    function normalizeEntry(item) {
+      if (typeof item === "string") return { label: item, ts: Date.now() };
+      return item;
+    }
+
+    function getActiveEntries(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.map(normalizeEntry).filter(item => isWithin24h(item.ts));
+    }
+
+    function getActivePresetMap(mapObj) {
+      const out = {};
+      if (!mapObj || typeof mapObj !== "object") return out;
+      Object.entries(mapObj).forEach(([k, v]) => {
+        if (v && (typeof v.ts !== "number" || isWithin24h(v.ts))) {
+          out[k] = { mins: v.mins || 10, ts: typeof v.ts === "number" ? v.ts : Date.now() };
+        }
+      });
+      return out;
+    }
+
+    function toggleTimestampedLabel(arr, label, ev, pillarKey) {
+      const now = Date.now();
+      const idx = arr.findIndex(item => normalizeEntry(item).label === label);
+      if (idx === -1) {
+        arr.push({ label, ts: now });
+        spawnFloatingGlow(ev, pillarKey);
+      } else {
+        const existing = normalizeEntry(arr[idx]);
+        if (!isWithin24h(existing.ts) || (now - existing.ts) > REFRESH_AFTER_MS) {
+          arr[idx] = { label, ts: now };
+          spawnFloatingGlow(ev, pillarKey);
+        } else {
+          arr.splice(idx, 1);
+        }
+      }
+    }
+
+    function formatAgeHint(ts) {
+      if (typeof ts !== "number") return "";
+      const mins = Math.floor((Date.now() - ts) / 60000);
+      if (mins < 60) return "";
+      const hrs = Math.floor(mins / 60);
+      return `${hrs}h ago`;
+    }
+
     /* Bespoke Button Configs (Saved per profile in localStorage) */
     function defaultCustomPresets() {
       return {
@@ -596,7 +677,7 @@
     let isPreviewingTomorrow = false;
     let savedSnapshot = null;
 
-    /* Button-Press Floating Radial Glow System */
+    /* Button-Press Floating Radial Glow System (Mirrors all 4 pillars + boosted emphasis) */
     const flightCanvas = document.getElementById("flightCanvas");
     const flightCtx = flightCanvas ? flightCanvas.getContext("2d") : null;
     let activeFlights = [];
@@ -665,7 +746,6 @@
 
       activeFlights.forEach(f => {
         const elapsed = now - f.born;
-        const [r, g, b] = f.rgb;
         let x, y, radius, alpha;
 
         if (elapsed <= f.hoverMs) {
@@ -685,9 +765,33 @@
           alpha = p > 0.72 ? 0.67 * (1 - (p - 0.72) / 0.28) : 0.67;
         }
 
+        // 1. Miniature mirror of all four pillars' current status
+        Object.entries(PILLAR_FLIGHT_META).forEach(([key, meta]) => {
+          const [mr, mg, mb] = meta.rgb;
+          const isBoosted = (mr === f.rgb[0] && mg === f.rgb[1] && mb === f.rgb[2]);
+          const intensity = smoothIntensities[key] || 0.05;
+
+          const ox = x + (meta.qx * radius * 0.85);
+          const oy = y + (meta.qy * radius * 0.85);
+          const miniRadius = radius * (isBoosted ? 0.78 : (0.34 + intensity * 0.34));
+          const miniAlpha = alpha * (isBoosted ? 0.62 : (0.14 + intensity * 0.32));
+
+          const mGrad = flightCtx.createRadialGradient(ox, oy, 0, ox, oy, miniRadius);
+          mGrad.addColorStop(0, `rgba(${mr}, ${mg}, ${mb}, ${miniAlpha.toFixed(3)})`);
+          mGrad.addColorStop(0.55, `rgba(${mr}, ${mg}, ${mb}, ${(miniAlpha * 0.45).toFixed(3)})`);
+          mGrad.addColorStop(1, `rgba(${mr}, ${mg}, ${mb}, 0)`);
+
+          flightCtx.fillStyle = mGrad;
+          flightCtx.beginPath();
+          flightCtx.arc(ox, oy, miniRadius, 0, Math.PI * 2);
+          flightCtx.fill();
+        });
+
+        // 2. Primary boosted pillar halo on top for clear emphasis
+        const [r, g, b] = f.rgb;
         const grad = flightCtx.createRadialGradient(x, y, 0, x, y, radius);
-        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`);
-        grad.addColorStop(0.52, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.48).toFixed(3)})`);
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.88).toFixed(3)})`);
+        grad.addColorStop(0.50, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.38).toFixed(3)})`);
         grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
 
         flightCtx.fillStyle = grad;
@@ -716,6 +820,7 @@
         gratitudeLit: [false, false, false],
         morningRecap: ["Evening tea without phones on the sofa", "Girls helping measure dinner"],
         screensDownTonight: false,
+        screensDownTs: 0,
         carriedSleepGlow: false,
         scrollMins: 0,
         workDeductionMins: 0,
@@ -736,7 +841,7 @@
     function ensureAllMemberStates() {
       householdMembers.forEach(m => {
         if (!store.profiles[m.id]) {
-          const savedLocal = localStorage.getItem(`fp_day_${getTodayKey()}_${m.id}`);
+          const savedLocal = localStorage.getItem(`fp_rolling_${m.id}`) || localStorage.getItem(`fp_day_${getTodayKey()}_${m.id}`);
           store.profiles[m.id] = savedLocal ? { ...defaultDayState(), ...JSON.parse(savedLocal) } : defaultDayState();
         }
       });
@@ -824,7 +929,7 @@
         `;
       } else {
         const titles = {
-          sleep: "Sleep Reflection",
+          sleep: "Sleep & Hygiene",
           nutrition: "Nutrition",
           activity: "Movement & Outdoors",
           stillness: "Stillness & Wellbeing"
@@ -906,16 +1011,10 @@
       renderUI();
     }
 
-    /* 1. Sleep Handlers */
+    /* 1. Sleep Handlers (Rolling 24h) */
     function toggleSleepMorning(label, ev) {
       const st = getState();
-      const idx = st.sleepMorning.indexOf(label);
-      if (idx === -1) {
-        st.sleepMorning.push(label);
-        spawnFloatingGlow(ev, "sleep");
-      } else {
-        st.sleepMorning.splice(idx, 1);
-      }
+      toggleTimestampedLabel(st.sleepMorning, label, ev, "sleep");
       queueProfileSave(currentProfile);
       renderUI();
     }
@@ -925,38 +1024,42 @@
       const val = input.value.trim();
       if (!val) return;
       const st = getState();
-      st.customSleepLogs.push(val);
+      st.customSleepLogs.push({ label: val, ts: Date.now() });
       spawnFloatingGlow(ev || input, "sleep");
       input.value = "";
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    function removeCustomSleep(idx) {
+    function removeCustomSleep(ts, label) {
       const st = getState();
-      st.customSleepLogs.splice(idx, 1);
+      st.customSleepLogs = st.customSleepLogs.filter(i => {
+        const norm = normalizeEntry(i);
+        return !(norm.label === label && norm.ts === ts);
+      });
       queueProfileSave(currentProfile);
       renderUI();
     }
 
     function toggleScreensDown(ev) {
       const st = getState();
-      st.screensDownTonight = !st.screensDownTonight;
-      if (st.screensDownTonight) spawnFloatingGlow(ev, "sleep");
+      const active = Boolean(st.screensDownTonight) && (!st.screensDownTs || isWithin24h(st.screensDownTs));
+      if (!active) {
+        st.screensDownTonight = true;
+        st.screensDownTs = Date.now();
+        spawnFloatingGlow(ev, "sleep");
+      } else {
+        st.screensDownTonight = false;
+        st.screensDownTs = 0;
+      }
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    /* 2. Nutrition Handlers */
+    /* 2. Nutrition Handlers (Rolling 24h) */
     function toggleNutrition(label, ev) {
       const st = getState();
-      const idx = st.nutrition.indexOf(label);
-      if (idx === -1) {
-        st.nutrition.push(label);
-        spawnFloatingGlow(ev, "nutrition");
-      } else {
-        st.nutrition.splice(idx, 1);
-      }
+      toggleTimestampedLabel(st.nutrition, label, ev, "nutrition");
       queueProfileSave(currentProfile);
       renderUI();
     }
@@ -966,28 +1069,36 @@
       const val = input.value.trim();
       if (!val) return;
       const st = getState();
-      st.customNutritionLogs.push(val);
+      st.customNutritionLogs.push({ label: val, ts: Date.now() });
       spawnFloatingGlow(ev || input, "nutrition");
       input.value = "";
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    function removeCustomNutrition(idx) {
+    function removeCustomNutrition(ts, label) {
       const st = getState();
-      st.customNutritionLogs.splice(idx, 1);
+      st.customNutritionLogs = st.customNutritionLogs.filter(i => {
+        const norm = normalizeEntry(i);
+        return !(norm.label === label && norm.ts === ts);
+      });
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    /* 3. Movement & Outdoors Handlers */
+    /* 3. Movement & Outdoors Handlers (Rolling 24h) */
     function toggleActivityPreset(presetId, ev) {
       const st = getState();
-      if (st.illuminatedPresets[presetId]) {
-        delete st.illuminatedPresets[presetId];
-      } else {
-        st.illuminatedPresets[presetId] = { mins: getActiveMinutes() };
+      const now = Date.now();
+      const existing = st.illuminatedPresets[presetId];
+      if (!existing || (existing.ts && !isWithin24h(existing.ts))) {
+        st.illuminatedPresets[presetId] = { mins: getActiveMinutes(), ts: now };
         spawnFloatingGlow(ev, "activity");
+      } else if (existing.ts && (now - existing.ts) > REFRESH_AFTER_MS) {
+        st.illuminatedPresets[presetId] = { mins: getActiveMinutes(), ts: now };
+        spawnFloatingGlow(ev, "activity");
+      } else {
+        delete st.illuminatedPresets[presetId];
       }
       queueProfileSave(currentProfile);
       renderUI();
@@ -998,28 +1109,33 @@
       const val = input.value.trim();
       if (!val) return;
       const st = getState();
-      st.bespokeActivityLogs.push({ label: val, mins: getActiveMinutes() });
+      st.bespokeActivityLogs.push({ label: val, mins: getActiveMinutes(), ts: Date.now() });
       spawnFloatingGlow(ev || input, "activity");
       input.value = "";
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    function removeBespokeActivity(idx) {
+    function removeBespokeActivity(ts, label) {
       const st = getState();
-      st.bespokeActivityLogs.splice(idx, 1);
+      st.bespokeActivityLogs = st.bespokeActivityLogs.filter(i => !(i.label === label && (i.ts || 0) === ts));
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    /* 4. Stillness & Wellbeing Handlers */
+    /* 4. Stillness & Wellbeing Handlers (Rolling 24h) */
     function toggleStillnessPreset(presetId, ev) {
       const st = getState();
-      if (st.illuminatedStillness[presetId]) {
-        delete st.illuminatedStillness[presetId];
-      } else {
-        st.illuminatedStillness[presetId] = { mins: getActiveWellbeingMinutes() };
+      const now = Date.now();
+      const existing = st.illuminatedStillness[presetId];
+      if (!existing || (existing.ts && !isWithin24h(existing.ts))) {
+        st.illuminatedStillness[presetId] = { mins: getActiveWellbeingMinutes(), ts: now };
         spawnFloatingGlow(ev, "wellbeing");
+      } else if (existing.ts && (now - existing.ts) > REFRESH_AFTER_MS) {
+        st.illuminatedStillness[presetId] = { mins: getActiveWellbeingMinutes(), ts: now };
+        spawnFloatingGlow(ev, "wellbeing");
+      } else {
+        delete st.illuminatedStillness[presetId];
       }
       queueProfileSave(currentProfile);
       renderUI();
@@ -1030,16 +1146,16 @@
       const val = input.value.trim();
       if (!val) return;
       const st = getState();
-      st.customWellbeingLogs.push({ label: val, mins: getActiveWellbeingMinutes() });
+      st.customWellbeingLogs.push({ label: val, mins: getActiveWellbeingMinutes(), ts: Date.now() });
       spawnFloatingGlow(ev || input, "wellbeing");
       input.value = "";
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    function removeCustomWellbeing(idx) {
+    function removeCustomWellbeing(ts, label) {
       const st = getState();
-      st.customWellbeingLogs.splice(idx, 1);
+      st.customWellbeingLogs = st.customWellbeingLogs.filter(i => !(i.label === label && (i.ts || 0) === ts));
       queueProfileSave(currentProfile);
       renderUI();
     }
@@ -1174,35 +1290,38 @@
       document.getElementById("echoPopupBackdrop").classList.add("hidden");
     }
 
-    /* Visualizer Math & Canvas Engine */
+    /* Visualizer Math (Rolling 24-Hour Window) */
     function computePillarIntensities(state) {
       const BASE_FLOOR = 0.05;
 
-      const nutCount = state.nutrition.length + state.customNutritionLogs.length;
-      const nutrition = nutCount === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + nutCount * 0.28);
+      const activeNut = getActiveEntries(state.nutrition).length + getActiveEntries(state.customNutritionLogs).length;
+      const nutrition = activeNut === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + activeNut * 0.28);
 
       const baseActs = isKidProfile() ? ACTIVITY_PRESETS_KID : ACTIVITY_PRESETS_ADULT;
       const actList = [...baseActs, ...getCustomPresets().activity];
+      const activePresets = getActivePresetMap(state.illuminatedPresets);
       let physScore = 0;
       let crossCalmScore = 0;
-      Object.entries(state.illuminatedPresets).forEach(([id, entry]) => {
+      Object.entries(activePresets).forEach(([id, entry]) => {
         const preset = actList.find(p => p.id === id) || { physWeight: 0.7, wellWeight: 0.3 };
         const durScale = Math.min(1.4, Math.max(0.7, (entry.mins || 10) / 15));
         physScore += 0.36 * preset.physWeight * durScale;
         crossCalmScore += 0.22 * preset.wellWeight * durScale;
       });
-      physScore += state.bespokeActivityLogs.length * 0.30;
+      const activeBespokeAct = getActiveEntries(state.bespokeActivityLogs).length;
+      physScore += activeBespokeAct * 0.30;
       const activity = physScore === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + physScore);
 
-      const sleepCount = state.sleepMorning.length + state.customSleepLogs.length;
+      const sleepCount = getActiveEntries(state.sleepMorning).length + getActiveEntries(state.customSleepLogs).length;
+      const screensDownActive = Boolean(state.screensDownTonight) && (!state.screensDownTs || isWithin24h(state.screensDownTs));
       const sleepProgress =
         (state.carriedSleepGlow ? 0.45 : 0) +
-        (sleepCount > 0 ? Math.min(0.45, sleepCount * 0.28) : 0) +
-        (state.screensDownTonight ? 0.40 : 0);
+        (sleepCount > 0 ? Math.min(0.65, sleepCount * 0.28) : 0) +
+        (screensDownActive ? 0.35 : 0);
       const sleep = sleepProgress === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + sleepProgress);
 
       const gratCount = state.gratitudeLit.filter(Boolean).length;
-      const stillCount = Object.keys(state.illuminatedStillness).length + state.customWellbeingLogs.length;
+      const stillCount = Object.keys(getActivePresetMap(state.illuminatedStillness)).length + getActiveEntries(state.customWellbeingLogs).length;
       const wellProgress = gratCount * 0.24 + stillCount * 0.30 + crossCalmScore;
       const wellbeing = wellProgress === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + wellProgress);
 
@@ -1296,33 +1415,55 @@
         `<button class="profile-btn ${m.id === currentProfile ? "active" : ""}" onclick="switchProfile('${m.id}')">${m.name}</button>`
       ).join("");
 
-      // 1. Sleep Morning Reflection
-      const baseSleepBank = kid
+      // 1. Sleep & Hygiene (50/50 split: 2 Positive Statements + 2 Hygiene Actions)
+      const activeSleep = getActiveEntries(state.sleepMorning);
+      const findSleepEntry = (label) => activeSleep.find(e => e.label === label);
+      const sleepBankObj = kid
         ? SLEEP_WORD_BANKS_KID[wordBankIdx.sleep % SLEEP_WORD_BANKS_KID.length]
         : SLEEP_WORD_BANKS_ADULT[wordBankIdx.sleep % SLEEP_WORD_BANKS_ADULT.length];
-      const sleepBank = [...baseSleepBank, ...customPresets.sleep];
-      document.getElementById("sleepMorningPills").innerHTML = sleepBank.map(p => {
-        const active = state.sleepMorning.includes(p);
-        return `<button class="action-pill ${active ? "done-sleep" : ""}" onclick="toggleSleepMorning('${p.replace(/'/g, "\\'")}', event)">${active ? "✓" : "+"} ${p}</button>`;
-      }).join("");
-      document.getElementById("customSleepChips").innerHTML = state.customSleepLogs.map((txt, idx) =>
-        `<span class="custom-chip chip-sleep">${txt}<button class="chip-remove" onclick="removeCustomSleep(${idx})">×</button></span>`
+
+      const renderSleepPill = (p) => {
+        const entry = findSleepEntry(p);
+        const age = entry ? formatAgeHint(entry.ts) : "";
+        return `<button class="action-pill ${entry ? "done-sleep" : ""}" onclick="toggleSleepMorning('${p.replace(/'/g, "\\'")}', event)">${entry ? "✓" : "+"} ${p}${age ? ` <span style="font-size:0.7rem;opacity:0.7;">(${age})</span>` : ""}</button>`;
+      };
+
+      let sleepHtml = `
+        <span class="sleep-sub-label">How I slept</span>
+        <div class="pill-grid">${sleepBankObj.statements.map(renderSleepPill).join("")}</div>
+        <span class="sleep-sub-label">Sleep hygiene actions</span>
+        <div class="pill-grid">${sleepBankObj.actions.map(renderSleepPill).join("")}</div>
+      `;
+      if (customPresets.sleep.length > 0) {
+        sleepHtml += `
+          <span class="sleep-sub-label">My bespoke buttons</span>
+          <div class="pill-grid">${customPresets.sleep.map(renderSleepPill).join("")}</div>
+        `;
+      }
+      document.getElementById("sleepMorningPills").innerHTML = sleepHtml;
+
+      document.getElementById("customSleepChips").innerHTML = getActiveEntries(state.customSleepLogs).map(item =>
+        `<span class="custom-chip chip-sleep">${item.label}<button class="chip-remove" onclick="removeCustomSleep(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
       // 2. Nutrition
+      const activeNut = getActiveEntries(state.nutrition);
+      const findNutEntry = (label) => activeNut.find(e => e.label === label);
       const nutList = [...(kid ? NUTRITION_KID : NUTRITION_ADULT), ...customPresets.nutrition];
       document.getElementById("nutritionPills").innerHTML = nutList.map(p => {
-        const active = state.nutrition.includes(p);
-        return `<button class="action-pill ${active ? "done-nutrition" : ""}" onclick="toggleNutrition('${p.replace(/'/g, "\\'")}', event)">${active ? "✓" : "+"} ${p}</button>`;
+        const entry = findNutEntry(p);
+        const age = entry ? formatAgeHint(entry.ts) : "";
+        return `<button class="action-pill ${entry ? "done-nutrition" : ""}" onclick="toggleNutrition('${p.replace(/'/g, "\\'")}', event)">${entry ? "✓" : "+"} ${p}${age ? ` <span style="font-size:0.7rem;opacity:0.7;">(${age})</span>` : ""}</button>`;
       }).join("");
-      document.getElementById("customNutritionChips").innerHTML = state.customNutritionLogs.map((txt, idx) =>
-        `<span class="custom-chip chip-nutrition">${txt}<button class="chip-remove" onclick="removeCustomNutrition(${idx})">×</button></span>`
+      document.getElementById("customNutritionChips").innerHTML = getActiveEntries(state.customNutritionLogs).map(item =>
+        `<span class="custom-chip chip-nutrition">${item.label}<button class="chip-remove" onclick="removeCustomNutrition(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
       // 3. Movement & Outdoors
+      const activeActMap = getActivePresetMap(state.illuminatedPresets);
       const actList = [...(kid ? ACTIVITY_PRESETS_KID : ACTIVITY_PRESETS_ADULT), ...customPresets.activity];
       document.getElementById("activityPresets").innerHTML = actList.map(p => {
-        const lit = state.illuminatedPresets[p.id];
+        const lit = activeActMap[p.id];
         return `
           <button class="preset-btn ${lit ? "lit-activity" : ""}" onclick="toggleActivityPreset('${p.id}', event)">
             ${lit ? `<span class="floating-time-pill">${lit.mins}m</span>` : ""}
@@ -1330,17 +1471,18 @@
             <span class="preset-feel">${p.feel}</span>
           </button>`;
       }).join("");
-      document.getElementById("customActivityChips").innerHTML = state.bespokeActivityLogs.map((item, idx) =>
-        `<span class="custom-chip chip-activity">${item.label} (${item.mins}m)<button class="chip-remove" onclick="removeBespokeActivity(${idx})">×</button></span>`
+      document.getElementById("customActivityChips").innerHTML = getActiveEntries(state.bespokeActivityLogs).map(item =>
+        `<span class="custom-chip chip-activity">${item.label} (${item.mins || 10}m)<button class="chip-remove" onclick="removeBespokeActivity(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
       // 4. Stillness & Wellbeing
+      const activeStillMap = getActivePresetMap(state.illuminatedStillness);
       const baseStillBank = kid
         ? STILLNESS_WORD_BANKS_KID[wordBankIdx.stillness % STILLNESS_WORD_BANKS_KID.length]
         : STILLNESS_WORD_BANKS_ADULT[wordBankIdx.stillness % STILLNESS_WORD_BANKS_ADULT.length];
       const stillBank = [...baseStillBank, ...customPresets.stillness];
       document.getElementById("stillnessPresets").innerHTML = stillBank.map(p => {
-        const lit = state.illuminatedStillness[p.id];
+        const lit = activeStillMap[p.id];
         return `
           <button class="preset-btn ${lit ? "lit-wellbeing" : ""}" onclick="toggleStillnessPreset('${p.id}', event)">
             ${lit ? `<span class="floating-time-pill wellbeing-pill">${lit.mins}m</span>` : ""}
@@ -1348,8 +1490,8 @@
             <span class="preset-feel">${p.feel}</span>
           </button>`;
       }).join("");
-      document.getElementById("customWellbeingChips").innerHTML = state.customWellbeingLogs.map((item, idx) =>
-        `<span class="custom-chip chip-wellbeing">${item.label} (${item.mins}m)<button class="chip-remove" onclick="removeCustomWellbeing(${idx})">×</button></span>`
+      document.getElementById("customWellbeingChips").innerHTML = getActiveEntries(state.customWellbeingLogs).map(item =>
+        `<span class="custom-chip chip-wellbeing">${item.label} (${item.mins || 5}m)<button class="chip-remove" onclick="removeCustomWellbeing(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
       // 5. Daily Gratitude Bays
@@ -1370,8 +1512,8 @@
       });
       const netScroll = Math.max(0, (state.scrollMins || 0) - (state.workDeductionMins || 0) - (state.longformOffsetMins || 0));
       let stillnessMins = 0;
-      Object.values(state.illuminatedStillness).forEach(v => { stillnessMins += (v.mins || 0); });
-      state.customWellbeingLogs.forEach(v => { stillnessMins += (v.mins || 0); });
+      Object.values(activeStillMap).forEach(v => { stillnessMins += (v.mins || 0); });
+      getActiveEntries(state.customWellbeingLogs).forEach(v => { stillnessMins += (v.mins || 0); });
 
       const fb = document.getElementById("honestyFeedback");
       if (!state.scrollMins && !state.workDeductionMins && !state.longformOffsetMins) {
@@ -1383,10 +1525,11 @@
       }
 
       // 7. Screens Down Pledge
+      const screensDownActive = Boolean(state.screensDownTonight) && (!state.screensDownTs || isWithin24h(state.screensDownTs));
       const pledgeBtn = document.getElementById("screensDownBtn");
-      pledgeBtn.classList.toggle("active", Boolean(state.screensDownTonight));
-      pledgeBtn.textContent = state.screensDownTonight
-        ? "✓ Screens Down Pledge Active (Carries to Tomorrow)"
+      pledgeBtn.classList.toggle("active", screensDownActive);
+      pledgeBtn.textContent = screensDownActive
+        ? "✓ Screens Down Pledge Active (Rolling 24h)"
         : "Screens Down Pledge (Tonight)";
     }
 
@@ -1399,7 +1542,9 @@
     }
 
     function queueProfileSave(profileId) {
-      localStorage.setItem(`fp_day_${getTodayKey()}_${profileId}`, JSON.stringify(store.profiles[profileId]));
+      const json = JSON.stringify(store.profiles[profileId]);
+      localStorage.setItem(`fp_rolling_${profileId}`, json);
+      localStorage.setItem(`fp_day_${getTodayKey()}_${profileId}`, json);
       if (!sbClient || !currentUser || !currentHousehold) return;
       updateSyncPill("syncing", "Saving...");
       clearTimeout(saveTimers[profileId]);
