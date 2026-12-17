@@ -181,8 +181,8 @@
     .cloud-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
     .invite-badge { font-family: monospace; font-size: 1.05rem; font-weight: 800; letter-spacing: 0.12em; background: var(--surface); border: 1.5px dashed var(--border); padding: 8px 12px; border-radius: 10px; text-align: center; color: var(--text); }
     .member-list { display: flex; flex-direction: column; gap: 8px; }
-    .member-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
-    .member-name-input { border: 1px solid transparent; background: transparent; font-size: 0.86rem; font-weight: 700; color: var(--text); padding: 4px 6px; border-radius: 8px; width: 100%; min-width: 80px; }
+    .member-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; flex-wrap: nowrap; }
+    .member-name-input { border: 1px solid transparent; background: transparent; font-size: 0.86rem; font-weight: 700; color: var(--text); padding: 4px 6px; border-radius: 8px; width: 100%; min-width: 60px; }
     .member-name-input:focus { outline: none; border-color: var(--border); background: var(--bg); }
     .role-badge-toggle { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-muted); font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
     .role-badge-toggle.is-kid { background: #F4EBFA; border-color: #D7BFF0; color: #6B3FA0; }
@@ -335,17 +335,17 @@
       <div class="customise-card-overlay" onclick="openCardCustomiser('stillness')">✎ Customise Stillness Presets</div>
     </section>
 
-    <!-- 5. Evening Gratitude — Three Bays -->
+    <!-- 5. Daily Gratitude — Three Bays -->
     <section class="card" id="gratitudeCard">
       <div class="card-header">
-        <div class="card-title" id="gratitudeCardTitle">Evening Gratitude — Three Bays</div>
+        <div class="card-title" id="gratitudeCardTitle">Daily Gratitude — Three Bays</div>
         <span class="pillar-tag" style="background:var(--wellbeing-bg);color:var(--wellbeing);">Reflect</span>
       </div>
       <div class="card-content-wrap">
         <div class="bay-list">
           <div class="bay-row"><span class="bay-num" id="bayBadge0">1</span><input type="text" class="input-field" id="bayInput0" placeholder="A simple moment from today..." onblur="handleGratitudeLeave(0, this)" onkeydown="if(event.key==='Enter') this.blur()" /></div>
           <div class="bay-row"><span class="bay-num" id="bayBadge1">2</span><input type="text" class="input-field" id="bayInput1" placeholder="Someone or something appreciated..." onblur="handleGratitudeLeave(1, this)" onkeydown="if(event.key==='Enter') this.blur()" /></div>
-          <div class="bay-row"><span class="bay-num" id="bayBadge2">3</span><input type="text" class="input-field" id="bayInput2" placeholder="One small win before bed..." onblur="handleGratitudeLeave(2, this)" onkeydown="if(event.key==='Enter') this.blur()" /></div>
+          <div class="bay-row"><span class="bay-num" id="bayBadge2">3</span><input type="text" class="input-field" id="bayInput2" placeholder="One small win today..." onblur="handleGratitudeLeave(2, this)" onkeydown="if(event.key==='Enter') this.blur()" /></div>
         </div>
         <div class="gratitude-actions">
           <button class="paper-grat-btn" onclick="logOfflinePaperGratitude(event)">✍ I wrote mine on paper</button>
@@ -408,7 +408,7 @@
   <div class="echo-popup-backdrop hidden" id="echoPopupBackdrop" onclick="dismissGratitudeEcho()">
     <div class="echo-popup-card">
       <div class="echo-popup-head">
-        <span class="echo-popup-title">Yesterday's Evening Gratitude Echo</span>
+        <span class="echo-popup-title">Yesterday's Daily Gratitude Echo</span>
         <span class="echo-popup-hint">Tap anywhere to clear</span>
       </div>
       <ul class="echo-popup-list" id="morningRecapList"></ul>
@@ -549,13 +549,48 @@
       ]
     ];
 
+    /* Bespoke Button Configs (Saved per profile in localStorage) */
+    function defaultCustomPresets() {
+      return {
+        sleep: [],
+        nutrition: [],
+        activity: [],
+        stillness: [],
+        gratitudePrompts: [
+          "A simple moment from today...",
+          "Someone or something appreciated...",
+          "One small win today..."
+        ]
+      };
+    }
+
+    function getCustomPresets(profileId = currentProfile) {
+      const raw = localStorage.getItem(`fp_custom_presets_${profileId}`);
+      if (!raw) return defaultCustomPresets();
+      try {
+        const parsed = JSON.parse(raw);
+        return { ...defaultCustomPresets(), ...parsed };
+      } catch (e) {
+        return defaultCustomPresets();
+      }
+    }
+
+    function saveCustomPresets(presets, profileId = currentProfile) {
+      localStorage.setItem(`fp_custom_presets_${profileId}`, JSON.stringify(presets));
+    }
+
     let wordBankIdx = { sleep: 0, stillness: 0 };
     function cycleWordBank(type) {
       wordBankIdx[type] = (wordBankIdx[type] + 1) % 4;
       renderUI();
     }
 
-    let currentProfile = householdMembers[0] ? householdMembers[0].id : "Jonno";
+    /* Per-device Home Profile (always opens to this profile on this phone) */
+    let savedDefaultProfile = localStorage.getItem("fp_default_profile");
+    let currentProfile = (savedDefaultProfile && householdMembers.some(m => m.id === savedDefaultProfile))
+      ? savedDefaultProfile
+      : (householdMembers[0] ? householdMembers[0].id : "Jonno");
+
     let selectedDuration = 10;
     let selectedWellbeingDuration = 5;
     let isPreviewingTomorrow = false;
@@ -634,7 +669,6 @@
         let x, y, radius, alpha;
 
         if (elapsed <= f.hoverMs) {
-          // Hover and bloom gently right over the button press
           const p = elapsed / f.hoverMs;
           const easeBloom = 1 - Math.pow(1 - p, 2);
           x = f.startX;
@@ -642,7 +676,6 @@
           radius = 36 + easeBloom * 46;
           alpha = 0.25 + easeBloom * 0.42;
         } else {
-          // Drift smoothly upward along a gentle arc to land on the main radial glow
           const p = Math.min(1, (elapsed - f.hoverMs) / f.driftMs);
           const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
           const arcOffset = Math.sin(p * Math.PI) * 26;
@@ -758,6 +791,13 @@
       renderUI();
     }
 
+    function setDeviceDefaultProfile(memberId) {
+      localStorage.setItem("fp_default_profile", memberId);
+      currentProfile = memberId;
+      renderUI();
+      openCloudModal();
+    }
+
     function toggleCustomiseMode() {
       isCustomiseMode = !isCustomiseMode;
       document.body.classList.toggle("customise-mode", isCustomiseMode);
@@ -765,13 +805,98 @@
       document.getElementById("customiseBtnIcon").textContent = isCustomiseMode ? "✓" : "⚙";
     }
 
+    /* Bespoke Button Assignment Modal */
     function openCardCustomiser(pillarName) {
-      document.getElementById("modalHeaderTitle").textContent = `Customise ${pillarName.toUpperCase()} Card`;
-      document.getElementById("modalGenericBody").innerHTML = `
-        <p style="font-size:0.86rem;color:var(--text-muted);">Your current ${pillarName} rhythm presets are active and tailored separately for Adult and Kid profiles. Custom ratio sliders and custom preset reordering will unlock in v2.</p>
-        <button class="btn-primary" onclick="closeGenericModal()">Done</button>
-      `;
+      const presets = getCustomPresets();
+      const memberName = householdMembers.find(m => m.id === currentProfile)?.name || currentProfile;
+      const body = document.getElementById("modalGenericBody");
+
+      if (pillarName === "gratitude") {
+        document.getElementById("modalHeaderTitle").textContent = `Customise Daily Gratitude (${memberName})`;
+        body.innerHTML = `
+          <p style="font-size:0.84rem;color:var(--text-muted);">Personalise the placeholder prompts shown inside your three gratitude bays:</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input type="text" id="custGrat0" class="input-field" value="${(presets.gratitudePrompts[0] || "").replace(/"/g, "&quot;")}" placeholder="Bay 1 prompt" />
+            <input type="text" id="custGrat1" class="input-field" value="${(presets.gratitudePrompts[1] || "").replace(/"/g, "&quot;")}" placeholder="Bay 2 prompt" />
+            <input type="text" id="custGrat2" class="input-field" value="${(presets.gratitudePrompts[2] || "").replace(/"/g, "&quot;")}" placeholder="Bay 3 prompt" />
+          </div>
+          <button class="btn-primary" onclick="saveGratitudePrompts()">Save Prompts</button>
+        `;
+      } else {
+        const titles = {
+          sleep: "Sleep Reflection",
+          nutrition: "Nutrition",
+          activity: "Movement & Outdoors",
+          stillness: "Stillness & Wellbeing"
+        };
+        const isCardGrid = pillarName === "activity" || pillarName === "stillness";
+        const list = presets[pillarName] || [];
+        document.getElementById("modalHeaderTitle").textContent = `Customise ${titles[pillarName]} (${memberName})`;
+        body.innerHTML = `
+          <p style="font-size:0.84rem;color:var(--text-muted);">Add bespoke buttons that stay on this card for <strong>${memberName}</strong>:</p>
+          <div class="cloud-card">
+            <div class="cloud-label">Add Bespoke Button</div>
+            <input type="text" id="newCustomPresetName" class="input-field" placeholder="Button name (e.g. ${pillarName === 'sleep' ? 'Chamomile tea' : pillarName === 'nutrition' ? 'Bone broth' : pillarName === 'activity' ? 'Dog walk' : 'Stretching'})" />
+            ${isCardGrid ? `<input type="text" id="newCustomPresetFeel" class="input-field" placeholder="Short subtitle / feel (optional)" />` : ""}
+            <button class="btn-primary" onclick="addBespokePreset('${pillarName}')">+ Add Button</button>
+          </div>
+          <div class="cloud-card">
+            <div class="cloud-label">Your Assigned Bespoke Buttons</div>
+            ${list.length ? `<div class="member-list">${list.map((item, idx) => {
+              const label = typeof item === "string" ? item : item.name;
+              const feel = (typeof item === "object" && item.feel) ? ` — ${item.feel}` : "";
+              return `<div class="member-row"><span style="font-size:0.85rem;font-weight:600;">${label}<span style="color:var(--text-muted);font-weight:400;">${feel}</span></span><button class="remove-member-btn" onclick="removeBespokePreset('${pillarName}', ${idx})">✕</button></div>`;
+            }).join("")}</div>` : `<p style="font-size:0.82rem;color:var(--text-muted);">No bespoke buttons assigned yet.</p>`}
+          </div>
+          <button class="btn-secondary" onclick="closeGenericModal()">Done</button>
+        `;
+      }
       document.getElementById("genericModal").classList.add("open");
+    }
+
+    function addBespokePreset(pillarName) {
+      const nameEl = document.getElementById("newCustomPresetName");
+      const feelEl = document.getElementById("newCustomPresetFeel");
+      const name = nameEl ? nameEl.value.trim() : "";
+      if (!name) return;
+
+      const presets = getCustomPresets();
+      if (pillarName === "activity" || pillarName === "stillness") {
+        const feel = feelEl ? feelEl.value.trim() : "Custom preset";
+        presets[pillarName].push({
+          id: "cust_" + Date.now().toString(36),
+          name,
+          feel: feel || "Custom preset",
+          physWeight: pillarName === "activity" ? 0.75 : 0,
+          wellWeight: pillarName === "activity" ? 0.25 : 1
+        });
+      } else {
+        if (!presets[pillarName].includes(name)) presets[pillarName].push(name);
+      }
+
+      saveCustomPresets(presets);
+      renderUI();
+      openCardCustomiser(pillarName);
+    }
+
+    function removeBespokePreset(pillarName, idx) {
+      const presets = getCustomPresets();
+      presets[pillarName].splice(idx, 1);
+      saveCustomPresets(presets);
+      renderUI();
+      openCardCustomiser(pillarName);
+    }
+
+    function saveGratitudePrompts() {
+      const presets = getCustomPresets();
+      presets.gratitudePrompts = [
+        document.getElementById("custGrat0").value.trim() || "A simple moment from today...",
+        document.getElementById("custGrat1").value.trim() || "Someone or something appreciated...",
+        document.getElementById("custGrat2").value.trim() || "One small win today..."
+      ];
+      saveCustomPresets(presets);
+      renderUI();
+      closeGenericModal();
     }
 
     function toggleTier3Customise() {
@@ -941,7 +1066,7 @@
       st.gratitudeLit = [true, true, true];
       st.gratitudeBays = [
         "Written in bedside paper journal",
-        "Offline evening gratitude",
+        "Offline daily gratitude",
         "Mindful screens-down reflection"
       ];
       const memberName = householdMembers.find(m => m.id === currentProfile)?.name || currentProfile;
@@ -1056,7 +1181,8 @@
       const nutCount = state.nutrition.length + state.customNutritionLogs.length;
       const nutrition = nutCount === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + nutCount * 0.28);
 
-      const actList = isKidProfile() ? ACTIVITY_PRESETS_KID : ACTIVITY_PRESETS_ADULT;
+      const baseActs = isKidProfile() ? ACTIVITY_PRESETS_KID : ACTIVITY_PRESETS_ADULT;
+      const actList = [...baseActs, ...getCustomPresets().activity];
       let physScore = 0;
       let crossCalmScore = 0;
       Object.entries(state.illuminatedPresets).forEach(([id, entry]) => {
@@ -1162,6 +1288,7 @@
     function renderUI() {
       const state = getState();
       const kid = isKidProfile();
+      const customPresets = getCustomPresets();
       document.body.classList.toggle("kid-mode", kid);
       document.getElementById("previewBanner").classList.toggle("visible", isPreviewingTomorrow);
 
@@ -1170,9 +1297,10 @@
       ).join("");
 
       // 1. Sleep Morning Reflection
-      const sleepBank = kid
+      const baseSleepBank = kid
         ? SLEEP_WORD_BANKS_KID[wordBankIdx.sleep % SLEEP_WORD_BANKS_KID.length]
         : SLEEP_WORD_BANKS_ADULT[wordBankIdx.sleep % SLEEP_WORD_BANKS_ADULT.length];
+      const sleepBank = [...baseSleepBank, ...customPresets.sleep];
       document.getElementById("sleepMorningPills").innerHTML = sleepBank.map(p => {
         const active = state.sleepMorning.includes(p);
         return `<button class="action-pill ${active ? "done-sleep" : ""}" onclick="toggleSleepMorning('${p.replace(/'/g, "\\'")}', event)">${active ? "✓" : "+"} ${p}</button>`;
@@ -1182,7 +1310,7 @@
       ).join("");
 
       // 2. Nutrition
-      const nutList = kid ? NUTRITION_KID : NUTRITION_ADULT;
+      const nutList = [...(kid ? NUTRITION_KID : NUTRITION_ADULT), ...customPresets.nutrition];
       document.getElementById("nutritionPills").innerHTML = nutList.map(p => {
         const active = state.nutrition.includes(p);
         return `<button class="action-pill ${active ? "done-nutrition" : ""}" onclick="toggleNutrition('${p.replace(/'/g, "\\'")}', event)">${active ? "✓" : "+"} ${p}</button>`;
@@ -1192,7 +1320,7 @@
       ).join("");
 
       // 3. Movement & Outdoors
-      const actList = kid ? ACTIVITY_PRESETS_KID : ACTIVITY_PRESETS_ADULT;
+      const actList = [...(kid ? ACTIVITY_PRESETS_KID : ACTIVITY_PRESETS_ADULT), ...customPresets.activity];
       document.getElementById("activityPresets").innerHTML = actList.map(p => {
         const lit = state.illuminatedPresets[p.id];
         return `
@@ -1207,9 +1335,10 @@
       ).join("");
 
       // 4. Stillness & Wellbeing
-      const stillBank = kid
+      const baseStillBank = kid
         ? STILLNESS_WORD_BANKS_KID[wordBankIdx.stillness % STILLNESS_WORD_BANKS_KID.length]
         : STILLNESS_WORD_BANKS_ADULT[wordBankIdx.stillness % STILLNESS_WORD_BANKS_ADULT.length];
+      const stillBank = [...baseStillBank, ...customPresets.stillness];
       document.getElementById("stillnessPresets").innerHTML = stillBank.map(p => {
         const lit = state.illuminatedStillness[p.id];
         return `
@@ -1223,10 +1352,11 @@
         `<span class="custom-chip chip-wellbeing">${item.label} (${item.mins}m)<button class="chip-remove" onclick="removeCustomWellbeing(${idx})">×</button></span>`
       ).join("");
 
-      // 5. Gratitude Bays
+      // 5. Daily Gratitude Bays
       for (let i = 0; i < 3; i++) {
         const inp = document.getElementById(`bayInput${i}`);
         const badge = document.getElementById(`bayBadge${i}`);
+        inp.placeholder = customPresets.gratitudePrompts[i] || inp.placeholder;
         if (document.activeElement !== inp) inp.value = state.gratitudeBays[i] || "";
         const lit = Boolean(state.gratitudeLit[i]);
         inp.classList.toggle("gratitude-lit", lit);
@@ -1323,7 +1453,10 @@
           if (hh && Array.isArray(hh.members_json) && hh.members_json.length > 0) {
             householdMembers = hh.members_json;
             localStorage.setItem("fp_household_members", JSON.stringify(householdMembers));
-            if (!householdMembers.some(m => m.id === currentProfile)) {
+            const homeId = localStorage.getItem("fp_default_profile");
+            if (homeId && householdMembers.some(m => m.id === homeId)) {
+              currentProfile = homeId;
+            } else if (!householdMembers.some(m => m.id === currentProfile)) {
               currentProfile = householdMembers[0].id;
             }
           }
@@ -1406,7 +1539,12 @@
     function removeMember(idx) {
       if (householdMembers.length <= 1) return;
       const removed = householdMembers.splice(idx, 1)[0];
-      if (currentProfile === removed.id) currentProfile = householdMembers[0].id;
+      if (currentProfile === removed.id) {
+        currentProfile = householdMembers[0].id;
+      }
+      if (localStorage.getItem("fp_default_profile") === removed.id) {
+        localStorage.setItem("fp_default_profile", householdMembers[0].id);
+      }
       saveHouseholdMembersCloud();
       openCloudModal();
     }
@@ -1437,6 +1575,7 @@
 
     function openCloudModal() {
       const body = document.getElementById("cloudModalBody");
+      const homeId = localStorage.getItem("fp_default_profile") || (householdMembers[0] ? householdMembers[0].id : "Jonno");
       const membersHtml = `
         <div class="cloud-card">
           <div class="cloud-label">Household Profiles</div>
@@ -1444,6 +1583,7 @@
             ${householdMembers.map((m, idx) => `
               <div class="member-row">
                 <input class="member-name-input" value="${m.name}" onchange="renameMember(${idx}, this.value)" />
+                <button class="role-badge-toggle ${m.id === homeId ? "is-kid" : ""}" onclick="setDeviceDefaultProfile('${m.id}')" title="Always open app to this profile on this device">${m.id === homeId ? "★ Home" : "Set Home"}</button>
                 <button class="role-badge-toggle ${m.type === "kid" ? "is-kid" : ""}" onclick="toggleMemberType(${idx})">${m.type === "kid" ? "Kid Mode" : "Adult"}</button>
                 ${householdMembers.length > 1 ? `<button class="remove-member-btn" onclick="removeMember(${idx})">✕</button>` : ""}
               </div>
