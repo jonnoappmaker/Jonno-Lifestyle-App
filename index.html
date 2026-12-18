@@ -144,6 +144,28 @@
     .chip-remove { border: none; background: rgba(0, 0, 0, 0.08); color: inherit; width: 17px; height: 17px; border-radius: 50%; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
     .bay-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     .bay-row { display: flex; gap: 10px; align-items: center; }
+    .bay-input-wrap { position: relative; flex: 1; display: flex; align-items: center; }
+    .bay-input-wrap .input-field { padding-right: 34px; }
+    .bay-clear-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.6;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .bay-clear-btn:hover { opacity: 1; background: rgba(0, 0, 0, 0.06); }
+    .bay-input-wrap.has-text .bay-clear-btn { display: inline-flex; }
     .bay-num { width: 26px; height: 26px; border-radius: 50%; background: var(--wellbeing-bg); color: var(--wellbeing); font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.25s ease; }
     .bay-num.lit { background: var(--wellbeing); color: #fff; box-shadow: 0 0 10px rgba(200, 86, 140, 0.45); }
     .gratitude-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -345,9 +367,27 @@
       </div>
       <div class="card-content-wrap">
         <div class="bay-list">
-          <div class="bay-row"><span class="bay-num" id="bayBadge0">1</span><input type="text" class="input-field" id="bayInput0" placeholder="A simple moment from today..." onblur="handleGratitudeLeave(0, this)" onkeydown="if(event.key==='Enter') this.blur()" /></div>
-          <div class="bay-row"><span class="bay-num" id="bayBadge1">2</span><input type="text" class="input-field" id="bayInput1" placeholder="Someone or something appreciated..." onblur="handleGratitudeLeave(1, this)" onkeydown="if(event.key==='Enter') this.blur()" /></div>
-          <div class="bay-row"><span class="bay-num" id="bayBadge2">3</span><input type="text" class="input-field" id="bayInput2" placeholder="One small win today..." onblur="handleGratitudeLeave(2, this)" onkeydown="if(event.key==='Enter') this.blur()" /></div>
+          <div class="bay-row">
+            <span class="bay-num" id="bayBadge0">1</span>
+            <div class="bay-input-wrap" id="bayWrap0">
+              <input type="text" class="input-field" id="bayInput0" placeholder="A simple moment from today..." oninput="toggleBayClearBtn(0)" onblur="handleGratitudeLeave(0, this)" onkeydown="if(event.key==='Enter') this.blur()" />
+              <button type="button" class="bay-clear-btn" aria-label="Clear bay 1" onmousedown="event.preventDefault()" onclick="clearGratitudeBay(0)">×</button>
+            </div>
+          </div>
+          <div class="bay-row">
+            <span class="bay-num" id="bayBadge1">2</span>
+            <div class="bay-input-wrap" id="bayWrap1">
+              <input type="text" class="input-field" id="bayInput1" placeholder="Someone or something appreciated..." oninput="toggleBayClearBtn(1)" onblur="handleGratitudeLeave(1, this)" onkeydown="if(event.key==='Enter') this.blur()" />
+              <button type="button" class="bay-clear-btn" aria-label="Clear bay 2" onmousedown="event.preventDefault()" onclick="clearGratitudeBay(1)">×</button>
+            </div>
+          </div>
+          <div class="bay-row">
+            <span class="bay-num" id="bayBadge2">3</span>
+            <div class="bay-input-wrap" id="bayWrap2">
+              <input type="text" class="input-field" id="bayInput2" placeholder="One small win today..." oninput="toggleBayClearBtn(2)" onblur="handleGratitudeLeave(2, this)" onkeydown="if(event.key==='Enter') this.blur()" />
+              <button type="button" class="bay-clear-btn" aria-label="Clear bay 3" onmousedown="event.preventDefault()" onclick="clearGratitudeBay(2)">×</button>
+            </div>
+          </div>
         </div>
         <div class="gratitude-actions">
           <button class="paper-grat-btn" onclick="logOfflinePaperGratitude(event)">✍ I wrote mine on paper</button>
@@ -816,6 +856,7 @@
         customWellbeingLogs: [],
         gratitudeBays: ["", "", ""],
         gratitudeLit: [false, false, false],
+        gratitudeDate: getTodayKey(),
         morningRecap: ["Evening tea without phones on the sofa", "Girls helping measure dinner"],
         screensDownTonight: false,
         screensDownDate: "",
@@ -836,11 +877,34 @@
       ]
     };
 
+    function rollGratitudeIfNewDay(state, profileId) {
+      const today = getTodayKey();
+      if (state.gratitudeDate && state.gratitudeDate !== today) {
+        const previousEntries = (state.gratitudeBays || []).filter(b => b && b.trim().length > 0);
+        if (previousEntries.length > 0) {
+          state.morningRecap = previousEntries;
+        }
+        state.gratitudeBays = ["", "", ""];
+        state.gratitudeLit = [false, false, false];
+        state.paperGratitudeLogged = false;
+        state.gratitudeDate = today;
+        if (profileId) {
+          const json = JSON.stringify(state);
+          localStorage.setItem(`fp_rolling_${profileId}`, json);
+          localStorage.setItem(`fp_day_${today}_${profileId}`, json);
+        }
+      } else if (!state.gratitudeDate) {
+        state.gratitudeDate = today;
+      }
+      return state;
+    }
+
     function ensureAllMemberStates() {
       householdMembers.forEach(m => {
         if (!store.profiles[m.id]) {
           const savedLocal = localStorage.getItem(`fp_rolling_${m.id}`) || localStorage.getItem(`fp_day_${getTodayKey()}_${m.id}`);
-          store.profiles[m.id] = savedLocal ? { ...defaultDayState(), ...JSON.parse(savedLocal) } : defaultDayState();
+          const parsed = savedLocal ? { ...defaultDayState(), ...JSON.parse(savedLocal) } : defaultDayState();
+          store.profiles[m.id] = rollGratitudeIfNewDay(parsed, m.id);
         }
       });
     }
@@ -848,7 +912,7 @@
 
     function getState() {
       ensureAllMemberStates();
-      return store.profiles[currentProfile];
+      return rollGratitudeIfNewDay(store.profiles[currentProfile], currentProfile);
     }
 
     function isScreensDownActive(state) {
@@ -1163,10 +1227,34 @@
     }
 
     /* 5. Gratitude Handlers */
+    function toggleBayClearBtn(idx) {
+      const inp = document.getElementById(`bayInput${idx}`);
+      const wrap = document.getElementById(`bayWrap${idx}`);
+      if (wrap && inp) {
+        wrap.classList.toggle("has-text", inp.value.length > 0);
+      }
+    }
+
+    function clearGratitudeBay(idx) {
+      const st = getState();
+      st.gratitudeBays[idx] = "";
+      st.gratitudeLit[idx] = false;
+      st.gratitudeDate = getTodayKey();
+      const inp = document.getElementById(`bayInput${idx}`);
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      toggleBayClearBtn(idx);
+      queueProfileSave(currentProfile);
+      renderUI();
+    }
+
     function handleGratitudeLeave(idx, el) {
       const st = getState();
       const text = el.value.trim();
       st.gratitudeBays[idx] = text;
+      st.gratitudeDate = getTodayKey();
       const wasLit = st.gratitudeLit[idx];
       st.gratitudeLit[idx] = text.length > 0;
       if (text && !wasLit) {
@@ -1182,6 +1270,7 @@
       const st = getState();
       st.paperGratitudeLogged = true;
       st.gratitudeLit = [true, true, true];
+      st.gratitudeDate = getTodayKey();
       st.gratitudeBays = [
         "Written in bedside paper journal",
         "Offline daily gratitude",
@@ -1292,7 +1381,7 @@
       document.getElementById("echoPopupBackdrop").classList.add("hidden");
     }
 
-    /* Visualizer Math (Rolling 24-Hour Window; Pledge Resets at Midnight) */
+    /* Visualizer Math (Rolling 24-Hour Window; Pledge & Gratitude Bays Reset at Midnight) */
     function computePillarIntensities(state) {
       const BASE_FLOOR = 0.05;
 
@@ -1496,12 +1585,13 @@
         `<span class="custom-chip chip-wellbeing">${item.label} (${item.mins || 5}m${formatAgeHint(item.ts) ? ` · ${formatAgeHint(item.ts)}` : ""})<button class="chip-remove" onclick="removeCustomWellbeing(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
-      // 5. Daily Gratitude Bays
+      // 5. Daily Gratitude Bays (auto-blanked at midnight + inline × clear button)
       for (let i = 0; i < 3; i++) {
         const inp = document.getElementById(`bayInput${i}`);
         const badge = document.getElementById(`bayBadge${i}`);
         inp.placeholder = customPresets.gratitudePrompts[i] || inp.placeholder;
         if (document.activeElement !== inp) inp.value = state.gratitudeBays[i] || "";
+        toggleBayClearBtn(i);
         const lit = Boolean(state.gratitudeLit[i]);
         inp.classList.toggle("gratitude-lit", lit);
         badge.classList.toggle("lit", lit);
@@ -1617,7 +1707,10 @@
 
         if (logs && logs.length) {
           logs.forEach(row => {
-            store.profiles[row.profile_name] = { ...defaultDayState(), ...row.state_json };
+            store.profiles[row.profile_name] = rollGratitudeIfNewDay(
+              { ...defaultDayState(), ...row.state_json },
+              row.profile_name
+            );
           });
         }
         updateSyncPill("connected", "Synced");
