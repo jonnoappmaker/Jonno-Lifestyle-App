@@ -131,6 +131,7 @@
     body.kid-mode .input-field { border-radius: 16px; }
     .input-field:focus { outline: none; border-color: #8C9691; background: #fff; }
     .input-field.gratitude-lit { background: #FDF7FA; border-color: #DDA2BE; }
+    .input-field.spark-lit { background: #FBF9F2; border-color: #DFC98E; }
     .btn-primary { border: none; background: var(--text); color: #fff; font-weight: 600; font-size: 0.85rem; padding: 10px 16px; border-radius: 12px; cursor: pointer; white-space: nowrap; }
     body.kid-mode .btn-primary, body.kid-mode .btn-secondary { border-radius: 999px; }
     .btn-secondary { border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; font-size: 0.82rem; padding: 8px 13px; border-radius: 12px; cursor: pointer; }
@@ -142,7 +143,7 @@
     .custom-chip.chip-activity { background: var(--activity-bg); border-color: #F0C9AE; color: #7D390B; }
     .custom-chip.chip-wellbeing { background: var(--wellbeing-bg); border-color: #E7C2D4; color: #7A3254; }
     .chip-remove { border: none; background: rgba(0, 0, 0, 0.08); color: inherit; width: 17px; height: 17px; border-radius: 50%; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
-    .bay-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .bay-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
     .bay-row { display: flex; gap: 10px; align-items: center; }
     .bay-input-wrap { position: relative; flex: 1; display: flex; align-items: center; }
     .bay-input-wrap .input-field { padding-right: 34px; }
@@ -168,6 +169,8 @@
     .bay-input-wrap.has-text .bay-clear-btn { display: inline-flex; }
     .bay-num { width: 26px; height: 26px; border-radius: 50%; background: var(--wellbeing-bg); color: var(--wellbeing); font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.25s ease; }
     .bay-num.lit { background: var(--wellbeing); color: #fff; box-shadow: 0 0 10px rgba(200, 86, 140, 0.45); }
+    .spark-wrap { margin-top: 8px; margin-bottom: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .spark-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; display: block; }
     .gratitude-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .paper-grat-btn { border: 1.5px dashed var(--wellbeing); background: #fdf2f7; color: #9d2460; font-size: 0.8rem; font-weight: 700; padding: 7px 12px; border-radius: 12px; cursor: pointer; }
     .sleep-footer { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -184,6 +187,13 @@
     .tier3-box.visible { display: block; }
     .tier3-title { font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 6px; }
     .tier3-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .hard-day-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .hard-day-tag { border: 1.5px solid #e2d5e7; background: #faf7fc; color: #5b4766; font-size: 0.82rem; font-weight: 600; padding: 8px 12px; border-radius: 999px; cursor: pointer; transition: all 0.18s ease; }
+    .hard-day-tag.selected { background: linear-gradient(135deg, #f3e8f8 0%, #eef4ff 100%); border-color: #9e82b8; color: #3c294a; box-shadow: 0 3px 10px rgba(158, 130, 184, 0.2); }
+    .hard-day-validation { font-size: 0.84rem; color: #4a3f55; background: #f7f4fb; border: 1px solid #e7ddf2; border-radius: 12px; padding: 10px 12px; }
+    .gentle-nudge-box { background: #fbfaf7; border: 1px dashed var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .gentle-nudge-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .gentle-nudge-item { font-size: 0.83rem; color: var(--text); }
     .echo-popup-backdrop { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: flex-start; justify-content: center; padding: 78px 18px 24px; background: rgba(250, 249, 246, 0.14); cursor: pointer; opacity: 1; transition: opacity 0.35s ease; }
     .echo-popup-backdrop.hidden { opacity: 0; pointer-events: none; }
     .echo-popup-card { width: 100%; max-width: 440px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(226, 189, 208, 0.85); border-radius: 20px; padding: 16px 18px; box-shadow: 0 12px 34px rgba(125, 68, 94, 0.12); text-align: left; }
@@ -281,7 +291,10 @@
     <section class="card" id="nutritionCard">
       <div class="card-header">
         <div class="card-title" id="nutritionCardTitle">Whole Food &amp; Ferments</div>
-        <span class="pillar-tag" style="background:var(--nutrition-bg);color:var(--nutrition);">Nutrition</span>
+        <div class="header-actions">
+          <button class="regen-words-btn" onclick="cycleWordBank('nutrition')" title="Cycle suggestion words">↻ Try different words</button>
+          <span class="pillar-tag" style="background:var(--nutrition-bg);color:var(--nutrition);">Nutrition</span>
+        </div>
       </div>
       <div class="card-content-wrap">
         <div class="pill-grid" id="nutritionPills"></div>
@@ -300,7 +313,10 @@
     <section class="card" id="activityCard">
       <div class="card-header">
         <div class="card-title" id="activityCardTitle">Movement &amp; Outdoors</div>
-        <span class="pillar-tag" style="background:var(--activity-bg);color:var(--activity);">Activity + Calm</span>
+        <div class="header-actions">
+          <button class="regen-words-btn" onclick="cycleWordBank('activity')" title="Cycle suggestion words">↻ Try different words</button>
+          <span class="pillar-tag" style="background:var(--activity-bg);color:var(--activity);">Activity + Calm</span>
+        </div>
       </div>
       <div class="card-content-wrap">
         <span class="step-label" id="activityStep1Label">1. Choose time</span>
@@ -359,7 +375,7 @@
       <div class="customise-card-overlay" onclick="openCardCustomiser('stillness')">✎ Customise Stillness Presets</div>
     </section>
 
-    <!-- 5. Daily Gratitude — Three Bays -->
+    <!-- 5. Daily Gratitude — Three Bays + What Sparked Energy -->
     <section class="card" id="gratitudeCard">
       <div class="card-header">
         <div class="card-title" id="gratitudeCardTitle">Daily Gratitude — Three Bays</div>
@@ -387,6 +403,13 @@
               <input type="text" class="input-field" id="bayInput2" placeholder="One small win today..." oninput="toggleBayClearBtn(2)" onblur="handleGratitudeLeave(2, this)" onkeydown="if(event.key==='Enter') this.blur()" />
               <button type="button" class="bay-clear-btn" aria-label="Clear bay 3" onmousedown="event.preventDefault()" onclick="clearGratitudeBay(2)">×</button>
             </div>
+          </div>
+        </div>
+        <div class="spark-wrap">
+          <span class="spark-label" id="sparkEnergyLabel">Optional · What sparked energy today?</span>
+          <div class="bay-input-wrap" id="sparkWrap">
+            <input type="text" class="input-field" id="sparkEnergyInput" placeholder="e.g. Trying something new, fresh air, laughing together..." oninput="toggleSparkClearBtn()" onblur="handleSparkLeave(this)" onkeydown="if(event.key==='Enter') this.blur()" />
+            <button type="button" class="bay-clear-btn" aria-label="Clear energy spark" onmousedown="event.preventDefault()" onclick="clearSparkEnergy()">×</button>
           </div>
         </div>
         <div class="gratitude-actions">
@@ -491,6 +514,7 @@
     let currentHousehold = null;
     let saveTimers = {};
     let isCustomiseMode = false;
+    let pearlescentShimmerUntil = 0;
 
     const DEFAULT_MEMBERS = [
       { id: "Jonno", name: "Jonno", type: "adult" },
@@ -548,21 +572,74 @@
       }
     ];
 
-    const NUTRITION_ADULT = ["Morning Kefir", "Sourdough & Real Butter", "Whole-Food Meal", "Hydrated & Sugar-Free"];
-    const NUTRITION_KID = ["Yummy Kefir / Yogurt", "Crunchy Fruit or Veg", "Proper Whole Dinner", "Lots of Water Today"];
-
-    const ACTIVITY_PRESETS_ADULT = [
-      { id: "strength", name: "Dumbbell Strength", feel: "Grounded power", physWeight: 0.9, wellWeight: 0.1 },
-      { id: "walk_run", name: "Walk or Run Outdoors", feel: "Fresh air & rhythm", physWeight: 0.7, wellWeight: 0.3 },
-      { id: "yoga_flow", name: "Yoga / Mobility Flow", feel: "Stretch & release", physWeight: 0.55, wellWeight: 0.45 },
-      { id: "family_play", name: "Active Play with Girls", feel: "Joyful movement", physWeight: 0.6, wellWeight: 0.4 }
+    /* Rotating Word Banks for Nutrition (Adult & Kid) */
+    const NUTRITION_WORD_BANKS_ADULT = [
+      ["Morning Kefir", "Sourdough & Real Butter", "Whole-Food Meal", "Hydrated & Sugar-Free"],
+      ["Live Yogurt / Ferment", "Rainbow Veg on Plate", "Home-Cooked Dinner", "Extra Glass of Water"],
+      ["Good Fats & Protein", "Zero Ultra-Processed", "Slow Mindful Meal", "Herbal Tea / Hydration"],
+      ["Colourful Fruit & Veg", "Real Whole Breakfast", "Nourishing Lunch", "Evening Fast Window"]
     ];
 
-    const ACTIVITY_PRESETS_KID = [
-      { id: "garden_run", name: "Running & Jumping Outside", feel: "Big outdoor energy", physWeight: 0.8, wellWeight: 0.2 },
-      { id: "bike_scoot", name: "Bike, Scooter or Walk", feel: "Exploring together", physWeight: 0.75, wellWeight: 0.25 },
-      { id: "animal_yoga", name: "Animal Stretches & Yoga", feel: "Bendy & calm", physWeight: 0.55, wellWeight: 0.45 },
-      { id: "dance_play", name: "Dancing & Silly Games", feel: "Happy giggles", physWeight: 0.65, wellWeight: 0.35 }
+    const NUTRITION_WORD_BANKS_KID = [
+      ["Yummy Kefir / Yogurt", "Crunchy Fruit or Veg", "Proper Whole Dinner", "Lots of Water Today"],
+      ["Colourful Plate", "Real Cheese or Butter", "Home-Made Snack", "Refilled My Bottle"],
+      ["Berries or Apple Slices", "Strong Breakfast", "Tried a New Healthy Bite", "No Fizzy Drinks Today"],
+      ["Crunchy Carrot Sticks", "Warm Soup or Stew", "Happy Tummy Food", "Big Drink of Water"]
+    ];
+
+    /* Rotating Word Banks for Movement & Outdoors (Adult & Kid) */
+    const ACTIVITY_WORD_BANKS_ADULT = [
+      [
+        { id: "strength", name: "Dumbbell Strength", feel: "Grounded power", physWeight: 0.9, wellWeight: 0.1 },
+        { id: "walk_run", name: "Walk or Run Outdoors", feel: "Fresh air & rhythm", physWeight: 0.7, wellWeight: 0.3 },
+        { id: "yoga_flow", name: "Yoga / Mobility Flow", feel: "Stretch & release", physWeight: 0.55, wellWeight: 0.45 },
+        { id: "family_play", name: "Active Play with Girls", feel: "Joyful movement", physWeight: 0.6, wellWeight: 0.4 }
+      ],
+      [
+        { id: "dog_walk", name: "Brisk Dog Walk", feel: "Clear head outside", physWeight: 0.7, wellWeight: 0.3 },
+        { id: "core_stretch", name: "Back & Hip Unwind", feel: "Shake off stiffness", physWeight: 0.55, wellWeight: 0.45 },
+        { id: "active_chores", name: "Hands-On Workshop / DIY", feel: "Productive motion", physWeight: 0.65, wellWeight: 0.35 },
+        { id: "garden_air", name: "Step Outside in Daylight", feel: "Reset energy", physWeight: 0.45, wellWeight: 0.55 }
+      ],
+      [
+        { id: "squat_burst", name: "5-Min Energy Burst", feel: "Quick wake-up", physWeight: 0.85, wellWeight: 0.15 },
+        { id: "nature_stroll", name: "Slow Country Stroll", feel: "Unhurried calm", physWeight: 0.5, wellWeight: 0.5 },
+        { id: "shoulder_mob", name: "Shoulder Mobility", feel: "Open chest & neck", physWeight: 0.5, wellWeight: 0.5 },
+        { id: "music_move", name: "Dance or Move to Music", feel: "Light-hearted lift", physWeight: 0.65, wellWeight: 0.35 }
+      ],
+      [
+        { id: "push_pull", name: "Bodyweight Strength", feel: "Simple & steady", physWeight: 0.85, wellWeight: 0.15 },
+        { id: "bike_errand", name: "Walk / Active Errand", feel: "Movement built in", physWeight: 0.7, wellWeight: 0.3 },
+        { id: "evening_stretch", name: "Evening Wind-Down Stretch", feel: "Ready for rest", physWeight: 0.45, wellWeight: 0.55 },
+        { id: "outdoor_play", name: "Garden / Park Play", feel: "Fresh air together", physWeight: 0.65, wellWeight: 0.35 }
+      ]
+    ];
+
+    const ACTIVITY_WORD_BANKS_KID = [
+      [
+        { id: "garden_run", name: "Running & Jumping Outside", feel: "Big outdoor energy", physWeight: 0.8, wellWeight: 0.2 },
+        { id: "bike_scoot", name: "Bike, Scooter or Walk", feel: "Exploring together", physWeight: 0.75, wellWeight: 0.25 },
+        { id: "animal_yoga", name: "Animal Stretches & Yoga", feel: "Bendy & calm", physWeight: 0.55, wellWeight: 0.45 },
+        { id: "dance_play", name: "Dancing & Silly Games", feel: "Happy giggles", physWeight: 0.65, wellWeight: 0.35 }
+      ],
+      [
+        { id: "frog_jumps", name: "Frog Jumps & Hopping", feel: "Bouncy legs", physWeight: 0.85, wellWeight: 0.15 },
+        { id: "park_climb", name: "Climbing & Swinging", feel: "Strong arms", physWeight: 0.8, wellWeight: 0.2 },
+        { id: "dog_adventure", name: "Walk with the Dog", feel: "Sniffing & spotting", physWeight: 0.7, wellWeight: 0.3 },
+        { id: "music_freeze", name: "Musical Statues", feel: "Wiggles & giggles", physWeight: 0.65, wellWeight: 0.35 }
+      ],
+      [
+        { id: "treasure_walk", name: "Nature Treasure Walk", feel: "Finding cool leaves", physWeight: 0.65, wellWeight: 0.35 },
+        { id: "obstacle_run", name: "Garden Obstacle Course", feel: "Zooming fast", physWeight: 0.85, wellWeight: 0.15 },
+        { id: "cat_stretch", name: "Big Cat Stretches", feel: "Slow & cosy", physWeight: 0.5, wellWeight: 0.5 },
+        { id: "ball_kick", name: "Ball Catch or Kick", feel: "Playing together", physWeight: 0.75, wellWeight: 0.25 }
+      ],
+      [
+        { id: "puddle_stomp", name: "Fresh Air Stomp", feel: "Rosy cheeks", physWeight: 0.7, wellWeight: 0.3 },
+        { id: "bear_crawl", name: "Silly Bear Crawls", feel: "Strong tummy", physWeight: 0.8, wellWeight: 0.2 },
+        { id: "star_jumps", name: "10 Star Jumps", feel: "Quick sparkle", physWeight: 0.85, wellWeight: 0.15 },
+        { id: "pillow_fort", name: "Building a Cosy Fort", feel: "Moving & creating", physWeight: 0.6, wellWeight: 0.4 }
+      ]
     ];
 
     const STILLNESS_WORD_BANKS_ADULT = [
@@ -701,10 +778,32 @@
       localStorage.setItem(`fp_custom_presets_${profileId}`, JSON.stringify(presets));
     }
 
-    let wordBankIdx = { sleep: 0, stillness: 0 };
+    let wordBankIdx = { sleep: 0, nutrition: 0, activity: 0, stillness: 0 };
     function cycleWordBank(type) {
       wordBankIdx[type] = (wordBankIdx[type] + 1) % 4;
       renderUI();
+    }
+
+    /* Auto-rotate Nutrition & Movement on entry when user has NO custom presets */
+    function applyAutoRotationOnEntry(profileId) {
+      const custom = getCustomPresets(profileId);
+      if (!custom.nutrition || custom.nutrition.length === 0) {
+        const prev = Number(localStorage.getItem(`fp_rot_nut_${profileId}`) || "-1");
+        const next = (prev + 1) % NUTRITION_WORD_BANKS_ADULT.length;
+        wordBankIdx.nutrition = next;
+        localStorage.setItem(`fp_rot_nut_${profileId}`, String(next));
+      } else {
+        wordBankIdx.nutrition = 0;
+      }
+
+      if (!custom.activity || custom.activity.length === 0) {
+        const prev = Number(localStorage.getItem(`fp_rot_act_${profileId}`) || "-1");
+        const next = (prev + 1) % ACTIVITY_WORD_BANKS_ADULT.length;
+        wordBankIdx.activity = next;
+        localStorage.setItem(`fp_rot_act_${profileId}`, String(next));
+      } else {
+        wordBankIdx.activity = 0;
+      }
     }
 
     /* Per-device Home Profile (always opens to this profile on this phone) */
@@ -806,7 +905,6 @@
           alpha = p > 0.72 ? 0.76 * (1 - (p - 0.72) / 0.28) : 0.76;
         }
 
-        // 1. Soft pearlescent base underneath so the 4 colours stay crisp and luminous
         const baseGrad = flightCtx.createRadialGradient(x, y, 0, x, y, radius * 0.9);
         baseGrad.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.55).toFixed(3)})`);
         baseGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
@@ -815,7 +913,6 @@
         flightCtx.arc(x, y, radius * 0.9, 0, Math.PI * 2);
         flightCtx.fill();
 
-        // 2. Miniature mirror of all four pillars' current status (boosted pillar gets gentle emphasis)
         Object.entries(PILLAR_FLIGHT_META).forEach(([key, meta]) => {
           const [mr, mg, mb] = meta.rgb;
           const isBoosted = (mr === f.rgb[0] && mg === f.rgb[1] && mb === f.rgb[2]);
@@ -857,6 +954,8 @@
         gratitudeBays: ["", "", ""],
         gratitudeLit: [false, false, false],
         gratitudeDate: getTodayKey(),
+        energySpark: "",
+        hardDayTag: "",
         morningRecap: ["Evening tea without phones on the sofa", "Girls helping measure dinner"],
         screensDownTonight: false,
         screensDownDate: "",
@@ -886,6 +985,8 @@
         }
         state.gratitudeBays = ["", "", ""];
         state.gratitudeLit = [false, false, false];
+        state.energySpark = "";
+        state.hardDayTag = "";
         state.paperGratitudeLogged = false;
         state.gratitudeDate = today;
         if (profileId) {
@@ -959,12 +1060,14 @@
     function switchProfile(memberId) {
       if (isPreviewingTomorrow) toggleTomorrowPreview();
       currentProfile = memberId;
+      applyAutoRotationOnEntry(memberId);
       renderUI();
     }
 
     function setDeviceDefaultProfile(memberId) {
       localStorage.setItem("fp_default_profile", memberId);
       currentProfile = memberId;
+      applyAutoRotationOnEntry(memberId);
       renderUI();
       openCloudModal();
     }
@@ -1004,7 +1107,7 @@
         const list = presets[pillarName] || [];
         document.getElementById("modalHeaderTitle").textContent = `Customise ${titles[pillarName]} (${memberName})`;
         body.innerHTML = `
-          <p style="font-size:0.84rem;color:var(--text-muted);">Add bespoke buttons that stay on this card for <strong>${memberName}</strong>:</p>
+          <p style="font-size:0.84rem;color:var(--text-muted);">Add bespoke buttons that stay as default starting options for <strong>${memberName}</strong>:</p>
           <div class="cloud-card">
             <div class="cloud-label">Add Bespoke Button</div>
             <input type="text" id="newCustomPresetName" class="input-field" placeholder="Button name (e.g. ${pillarName === 'sleep' ? 'Chamomile tea' : pillarName === 'nutrition' ? 'Bone broth' : pillarName === 'activity' ? 'Dog walk' : 'Stretching'})" />
@@ -1226,7 +1329,7 @@
       renderUI();
     }
 
-    /* 5. Gratitude Handlers */
+    /* 5. Gratitude & Energy Spark Handlers */
     function toggleBayClearBtn(idx) {
       const inp = document.getElementById(`bayInput${idx}`);
       const wrap = document.getElementById(`bayWrap${idx}`);
@@ -1266,6 +1369,34 @@
       renderUI();
     }
 
+    function toggleSparkClearBtn() {
+      const inp = document.getElementById("sparkEnergyInput");
+      const wrap = document.getElementById("sparkWrap");
+      if (wrap && inp) {
+        wrap.classList.toggle("has-text", inp.value.length > 0);
+      }
+    }
+
+    function handleSparkLeave(el) {
+      const st = getState();
+      st.energySpark = el.value.trim();
+      queueProfileSave(currentProfile);
+      renderUI();
+    }
+
+    function clearSparkEnergy() {
+      const st = getState();
+      st.energySpark = "";
+      const inp = document.getElementById("sparkEnergyInput");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      toggleSparkClearBtn();
+      queueProfileSave(currentProfile);
+      renderUI();
+    }
+
     function logOfflinePaperGratitude(ev) {
       const st = getState();
       st.paperGratitudeLogged = true;
@@ -1283,17 +1414,83 @@
       renderUI();
     }
 
+    /* Low-Battery / Hard Day Reframe Mode */
+    function selectHardDayTag(tag) {
+      const st = getState();
+      st.hardDayTag = tag;
+      pearlescentShimmerUntil = performance.now() + 4200;
+      queueProfileSave(currentProfile);
+      openHardDayModal();
+    }
+
     function openHardDayModal() {
-      document.getElementById("modalHeaderTitle").textContent = "A Gentle Reminder from Earlier Days";
+      const st = getState();
+      const kid = isKidProfile();
+      document.getElementById("modalHeaderTitle").textContent = kid
+        ? "It's okay to have a tricky day"
+        : "Low-Battery / Hard Day Reset";
+
+      const tags = kid
+        ? ["I feel sad", "I feel tired", "I feel frustrated today"]
+        : ["Rest", "Fresh Air", "Company", "Novelty", "Just Survival"];
+
+      const promptHeading = kid
+        ? "How are you feeling right now?"
+        : "Which ingredient feels missing right now?";
+
+      const validationMsg = st.hardDayTag
+        ? (kid
+          ? `Thank you for telling me "${st.hardDayTag}". You are safe and loved—even tiny steps count today.`
+          : (st.hardDayTag === "Rest" || st.hardDayTag === "Just Survival"
+            ? "Honouring survival and rest is real progress. Your colours are glowing softly with you—no pressure today."
+            : `Noticing that "${st.hardDayTag}" feels missing is a gentle reset, not a failure.`))
+        : "";
+
+      // Check unlogged supportive actions gently (never pushing Screens Down / screen time)
+      const hasStillness = Object.keys(getActivePresetMap(st.illuminatedStillness)).length > 0 || getActiveEntries(st.customWellbeingLogs).length > 0;
+      const hasMovement = Object.keys(getActivePresetMap(st.illuminatedPresets)).length > 0 || getActiveEntries(st.bespokeActivityLogs).length > 0;
+      const hasGratitude = st.gratitudeLit.some(Boolean);
+
+      const nudges = [];
+      if (!hasStillness) {
+        nudges.push(kid
+          ? "A couple of slow balloon belly breaths or a cosy cuddle."
+          : "Even 2 minutes of quiet breathwork or stillness might feel kind.");
+      }
+      if (!hasMovement) {
+        nudges.push(kid
+          ? "A tiny stretch or stepping outside for a minute."
+          : "A gentle stretch or a brief step into fresh air could soften the day.");
+      }
+      if (!hasGratitude) {
+        nudges.push(kid
+          ? "One tiny thing that made you smile, whenever you're ready."
+          : "If it feels easy later, jot down one tiny good moment in Daily Gratitude.");
+      }
+
       const items = store.archive;
       const pick = items[Math.floor(Math.random() * items.length)] || { text: "Showing up today was enough.", date: "Recently" };
+
       document.getElementById("modalGenericBody").innerHTML = `
-        <p style="font-size:0.86rem;color:var(--text-muted);">Hard days happen. Here is something good you noticed earlier:</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:0.84rem;font-weight:700;color:var(--text);">${promptHeading}</div>
+          <div class="hard-day-tags">
+            ${tags.map(t => `<button class="hard-day-tag ${st.hardDayTag === t ? "selected" : ""}" onclick="selectHardDayTag('${t.replace(/'/g, "\\'")}')">${t}</button>`).join("")}
+          </div>
+          ${validationMsg ? `<div class="hard-day-validation">${validationMsg}</div>` : ""}
+        </div>
+        ${nudges.length > 0 ? `
+          <div class="gentle-nudge-box">
+            <div class="gentle-nudge-title">${kid ? "Tiny gentle ideas (only if you want to)" : "Gentle options still open today (zero pressure)"}</div>
+            ${nudges.map(n => `<div class="gentle-nudge-item">• ${n}</div>`).join("")}
+            <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Screens Down &amp; screen time can wait today—be gentle with yourself.</div>
+          </div>
+        ` : `<div class="gentle-nudge-box"><div class="gentle-nudge-item">You've already shown up for stillness, movement, and gratitude today. Well done.</div></div>`}
         <div class="archive-item" style="background:var(--wellbeing-bg);">
-          <div class="archive-date">${pick.date}</div>
+          <div class="archive-date">${pick.date} · Earlier memory</div>
           <div class="archive-text">&quot;${pick.text}&quot;</div>
         </div>
-        <button class="btn-primary" onclick="openHardDayModal()">Show Another Memory</button>
+        <button class="btn-secondary" onclick="openHardDayModal()">Show Another Memory</button>
       `;
       document.getElementById("genericModal").classList.add("open");
     }
@@ -1388,8 +1585,10 @@
       const activeNut = getActiveEntries(state.nutrition).length + getActiveEntries(state.customNutritionLogs).length;
       const nutrition = activeNut === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + activeNut * 0.28);
 
-      const baseActs = isKidProfile() ? ACTIVITY_PRESETS_KID : ACTIVITY_PRESETS_ADULT;
-      const actList = [...baseActs, ...getCustomPresets().activity];
+      const baseActBank = isKidProfile()
+        ? ACTIVITY_WORD_BANKS_KID[wordBankIdx.activity % ACTIVITY_WORD_BANKS_KID.length]
+        : ACTIVITY_WORD_BANKS_ADULT[wordBankIdx.activity % ACTIVITY_WORD_BANKS_ADULT.length];
+      const actList = [...baseActBank, ...getCustomPresets().activity];
       const activePresets = getActivePresetMap(state.illuminatedPresets);
       let physScore = 0;
       let crossCalmScore = 0;
@@ -1434,7 +1633,7 @@
       ctx.fill();
     }
 
-    function paintRadialScene(ctx, width, height, t) {
+    function paintRadialScene(ctx, width, height, t, now) {
       const cx = width / 2, cy = height / 2;
       ctx.clearRect(0, 0, width, height);
       const isKid = document.body.classList.contains("kid-mode");
@@ -1478,8 +1677,30 @@
         drawBlob(ctx, bx, by, radius, `rgba(${r}, ${g}, ${b}, ${(0.15 + v * 0.65).toFixed(3)})`, `rgba(${r}, ${g}, ${b}, ${(0.05 + v * 0.35).toFixed(3)})`, `rgba(${r}, ${g}, ${b}, 0)`);
       });
 
-      // 3. Soft pearlescent center core
-      drawBlob(ctx, cx, cy, 75, "rgba(255, 255, 255, 0.85)", "rgba(255, 253, 248, 0.45)", "rgba(255, 255, 255, 0)");
+      // 3. Soft pearlescent center core (gentle shimmer when validating Hard Day / Rest)
+      const shimmerActive = now < pearlescentShimmerUntil;
+      const shimmerPulse = shimmerActive ? (0.5 + 0.5 * Math.sin(t * 4.2)) : 0;
+      const coreRadius = shimmerActive ? (96 + shimmerPulse * 56) : 75;
+      drawBlob(
+        ctx,
+        cx,
+        cy,
+        coreRadius,
+        shimmerActive ? `rgba(255, 250, 255, ${(0.88 + shimmerPulse * 0.10).toFixed(3)})` : "rgba(255, 255, 255, 0.85)",
+        shimmerActive ? `rgba(232, 224, 248, ${(0.42 + shimmerPulse * 0.25).toFixed(3)})` : "rgba(255, 253, 248, 0.45)",
+        "rgba(255, 255, 255, 0)"
+      );
+      if (shimmerActive) {
+        drawBlob(
+          ctx,
+          cx + Math.sin(t * 1.8) * 18,
+          cy + Math.cos(t * 1.6) * 14,
+          120 + shimmerPulse * 35,
+          `rgba(244, 236, 252, ${(0.32 * shimmerPulse).toFixed(3)})`,
+          `rgba(230, 242, 255, ${(0.16 * shimmerPulse).toFixed(3)})`,
+          "rgba(255, 255, 255, 0)"
+        );
+      }
     }
 
     function renderLoop(now) {
@@ -1489,7 +1710,7 @@
       smoothIntensities.activity += (target.activity - smoothIntensities.activity) * 0.065;
       smoothIntensities.sleep += (target.sleep - smoothIntensities.sleep) * 0.065;
       smoothIntensities.wellbeing += (target.wellbeing - smoothIntensities.wellbeing) * 0.065;
-      if (mainCtx) paintRadialScene(mainCtx, mainCanvas.width, mainCanvas.height, t);
+      if (mainCtx) paintRadialScene(mainCtx, mainCanvas.width, mainCanvas.height, t, now);
       renderFlightOrbs(now);
       requestAnimationFrame(renderLoop);
     }
@@ -1537,10 +1758,15 @@
         `<span class="custom-chip chip-sleep">${item.label}${formatAgeHint(item.ts) ? ` (${formatAgeHint(item.ts)})` : ""}<button class="chip-remove" onclick="removeCustomSleep(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
-      // 2. Nutrition
+      // 2. Nutrition (Custom buttons default first; rotating word bank when none set or refreshed)
       const activeNut = getActiveEntries(state.nutrition);
       const findNutEntry = (label) => activeNut.find(e => e.label === label);
-      const nutList = [...(kid ? NUTRITION_KID : NUTRITION_ADULT), ...customPresets.nutrition];
+      const baseNutBank = kid
+        ? NUTRITION_WORD_BANKS_KID[wordBankIdx.nutrition % NUTRITION_WORD_BANKS_KID.length]
+        : NUTRITION_WORD_BANKS_ADULT[wordBankIdx.nutrition % NUTRITION_WORD_BANKS_ADULT.length];
+      const nutList = customPresets.nutrition.length > 0
+        ? [...customPresets.nutrition, ...baseNutBank]
+        : baseNutBank;
       document.getElementById("nutritionPills").innerHTML = nutList.map(p => {
         const entry = findNutEntry(p);
         const age = entry ? formatAgeHint(entry.ts) : "";
@@ -1550,9 +1776,14 @@
         `<span class="custom-chip chip-nutrition">${item.label}${formatAgeHint(item.ts) ? ` (${formatAgeHint(item.ts)})` : ""}<button class="chip-remove" onclick="removeCustomNutrition(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
-      // 3. Movement & Outdoors
+      // 3. Movement & Outdoors (Custom buttons default first; rotating word bank when none set or refreshed)
       const activeActMap = getActivePresetMap(state.illuminatedPresets);
-      const actList = [...(kid ? ACTIVITY_PRESETS_KID : ACTIVITY_PRESETS_ADULT), ...customPresets.activity];
+      const baseActBank = kid
+        ? ACTIVITY_WORD_BANKS_KID[wordBankIdx.activity % ACTIVITY_WORD_BANKS_KID.length]
+        : ACTIVITY_WORD_BANKS_ADULT[wordBankIdx.activity % ACTIVITY_WORD_BANKS_ADULT.length];
+      const actList = customPresets.activity.length > 0
+        ? [...customPresets.activity, ...baseActBank]
+        : baseActBank;
       document.getElementById("activityPresets").innerHTML = actList.map(p => {
         const lit = activeActMap[p.id];
         return `
@@ -1585,7 +1816,7 @@
         `<span class="custom-chip chip-wellbeing">${item.label} (${item.mins || 5}m${formatAgeHint(item.ts) ? ` · ${formatAgeHint(item.ts)}` : ""})<button class="chip-remove" onclick="removeCustomWellbeing(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
-      // 5. Daily Gratitude Bays (auto-blanked at midnight + inline × clear button)
+      // 5. Daily Gratitude Bays + Optional Energy Spark
       for (let i = 0; i < 3; i++) {
         const inp = document.getElementById(`bayInput${i}`);
         const badge = document.getElementById(`bayBadge${i}`);
@@ -1595,6 +1826,19 @@
         const lit = Boolean(state.gratitudeLit[i]);
         inp.classList.toggle("gratitude-lit", lit);
         badge.classList.toggle("lit", lit);
+      }
+
+      const sparkInp = document.getElementById("sparkEnergyInput");
+      if (sparkInp) {
+        if (document.activeElement !== sparkInp) sparkInp.value = state.energySpark || "";
+        sparkInp.classList.toggle("spark-lit", Boolean(state.energySpark));
+        toggleSparkClearBtn();
+      }
+      const sparkLbl = document.getElementById("sparkEnergyLabel");
+      if (sparkLbl) {
+        sparkLbl.textContent = kid
+          ? "Optional · What gave you happy energy today?"
+          : "Optional · What sparked energy today?";
       }
 
       // 6. Mindful Honesty Box
@@ -1874,6 +2118,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
+      applyAutoRotationOnEntry(currentProfile);
       renderUI();
 
       // Auto-show Yesterday's Daily Gratitude Echo on the first open of each new day
