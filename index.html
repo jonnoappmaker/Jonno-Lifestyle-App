@@ -1465,7 +1465,7 @@
       document.getElementById("activityPresets").innerHTML = actList.map(p => {
         const lit = activeActMap[p.id];
         return `
-          <button class="preset-btn ${lit ? "lit-activity" : ""}" onclick="toggleActivityPreset('${p.id}', event)">
+          ${lit ? `<span class="floating-time-pill">${lit.mins}m${formatAgeHint(lit.ts) ? ` · ${formatAgeHint(lit.ts)}` : ""}</span>` : ""}
             ${lit ? `<span class="floating-time-pill">${lit.mins}m</span>` : ""}
             <span class="preset-name">${p.name}</span>
             <span class="preset-feel">${p.feel}</span>
@@ -1485,7 +1485,7 @@
         const lit = activeStillMap[p.id];
         return `
           <button class="preset-btn ${lit ? "lit-wellbeing" : ""}" onclick="toggleStillnessPreset('${p.id}', event)">
-            ${lit ? `<span class="floating-time-pill wellbeing-pill">${lit.mins}m</span>` : ""}
+            ${lit ? `<span class="floating-time-pill wellbeing-pill">${lit.mins}m${formatAgeHint(lit.ts) ? ` · ${formatAgeHint(lit.ts)}` : ""}</span>` : ""}
             <span class="preset-name">${p.name}</span>
             <span class="preset-feel">${p.feel}</span>
           </button>`;
@@ -1780,6 +1780,18 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       renderUI();
+      const todayKey = getTodayKey();
+      const lastEchoDate = localStorage.getItem(`fp_last_echo_${currentProfile}`);
+      if (lastEchoDate !== todayKey) {
+        const recap = getState().morningRecap || [];
+        if (recap.length > 0) {
+          document.getElementById("morningRecapList").innerHTML = recap
+            .map(item => `<li><span class="echo-popup-dot"></span><span>${item}</span></li>`)
+            .join("");
+          document.getElementById("echoPopupBackdrop").classList.remove("hidden");
+        }
+        localStorage.setItem(`fp_last_echo_${currentProfile}`, todayKey);
+      }
       requestAnimationFrame(renderLoop);
       if (sbClient) {
         const { data } = await sbClient.auth.getSession();
