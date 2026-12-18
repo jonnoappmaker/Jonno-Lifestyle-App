@@ -81,14 +81,60 @@
     .pillar-corner.br { bottom: 8px; right: 6px; }
     .corner-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); transition: all 0.25s ease; position: relative; }
-    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
     .card-title { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .pillar-tag { font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .regen-words-btn { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-muted); font-size: 0.72rem; font-weight: 600; padding: 4px 8px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease; }
     .regen-words-btn:hover { color: var(--text); background: var(--surface); }
+
+    /* Find a Session Drop Circle */
+    .session-drop-circle {
+      border: 1.5px dashed var(--wellbeing);
+      background: #fdf5f9;
+      color: #8f2d5b;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+    .session-drop-circle.drag-ready {
+      background: var(--wellbeing-bg);
+      box-shadow: 0 0 0 4px rgba(200, 86, 140, 0.16);
+      transform: scale(1.04);
+    }
+    .session-drop-circle.drag-hover {
+      background: var(--wellbeing);
+      color: #fff;
+      border-style: solid;
+      transform: scale(1.1);
+      box-shadow: 0 6px 18px rgba(200, 86, 140, 0.32);
+    }
+    .drag-ghost-pill {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.04);
+      background: var(--wellbeing-bg);
+      border: 1.5px solid var(--wellbeing);
+      color: #7A3254;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(122, 50, 84, 0.22);
+      white-space: nowrap;
+    }
+
     body.customise-mode .card .card-content-wrap { filter: grayscale(0.85) opacity(0.45); pointer-events: none; transition: all 0.2s ease; }
-    body.customise-mode .card-header .regen-words-btn { display: none; }
+    body.customise-mode .card-header .regen-words-btn,
+    body.customise-mode .card-header .session-drop-circle { display: none; }
     .customise-card-overlay { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: var(--customise-bg); border: 1.5px solid var(--customise-accent); color: #166534; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-align: center; box-shadow: 0 4px 12px rgba(22, 101, 52, 0.12); }
     body.customise-mode .customise-card-overlay { display: block; }
     .fab-customise { position: fixed; right: 18px; bottom: 18px; z-index: 9900; border: none; background: #166534; color: #fff; font-size: 0.84rem; font-weight: 700; padding: 12px 18px; border-radius: 999px; cursor: pointer; box-shadow: 0 8px 24px rgba(22, 101, 52, 0.32); display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease; }
@@ -113,10 +159,11 @@
     .custom-mins-wrap { display: none; margin-bottom: 12px; }
     .custom-mins-wrap.visible { display: block; }
     .preset-grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .preset-btn { position: relative; border: 1.5px solid var(--border); background: var(--bg); border-radius: 14px; padding: 11px 12px; text-align: left; cursor: pointer; transition: all 0.18s ease; }
+    .preset-btn { position: relative; border: 1.5px solid var(--border); background: var(--bg); border-radius: 14px; padding: 11px 12px; text-align: left; cursor: pointer; transition: all 0.18s ease; touch-action: none; }
     body.kid-mode .preset-btn { border-radius: 20px; padding: 13px 14px; }
     .preset-btn:hover { border-color: #D6CEC0; }
     .preset-btn:active { transform: scale(0.98); }
+    .preset-btn.is-dragging { opacity: 0.45; }
     .preset-btn.lit-activity { background: var(--activity-bg); border-color: var(--activity); box-shadow: 0 3px 12px rgba(232, 116, 36, 0.12); }
     .preset-btn.lit-activity .preset-name { color: #873B07; }
     .preset-btn.lit-wellbeing { background: var(--wellbeing-bg); border-color: var(--wellbeing); box-shadow: 0 3px 12px rgba(200, 86, 140, 0.12); }
@@ -125,6 +172,7 @@
     .preset-feel { font-size: 0.72rem; color: var(--text-muted); display: block; margin-top: 2px; }
     .floating-time-pill { position: absolute; top: -9px; right: 10px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(6px); border: 1px solid rgba(232, 116, 36, 0.55); color: #9C460B; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; box-shadow: 0 3px 10px rgba(232, 116, 36, 0.14); pointer-events: none; }
     .floating-time-pill.wellbeing-pill { border-color: rgba(200, 86, 140, 0.55); color: #7A3254; box-shadow: 0 3px 10px rgba(200, 86, 140, 0.14); }
+    .drag-hint-line { font-size: 0.72rem; color: var(--text-muted); margin-top: 8px; text-align: center; }
     .pillar-custom-section { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
     .custom-row { display: flex; gap: 8px; align-items: center; }
     .input-field { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); font-size: 0.86rem; color: var(--text); font-family: inherit; transition: border-color 0.2s ease, background 0.2s ease; }
@@ -147,24 +195,7 @@
     .bay-row { display: flex; gap: 10px; align-items: center; }
     .bay-input-wrap { position: relative; flex: 1; display: flex; align-items: center; }
     .bay-input-wrap .input-field { padding-right: 34px; }
-    .bay-clear-btn {
-      position: absolute;
-      right: 8px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      font-size: 0.9rem;
-      line-height: 1;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      opacity: 0.6;
-      transition: opacity 0.15s ease, background 0.15s ease;
-    }
+    .bay-clear-btn { position: absolute; right: 8px; border: none; background: transparent; color: var(--text-muted); width: 22px; height: 22px; border-radius: 50%; font-size: 0.9rem; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; opacity: 0.6; transition: opacity 0.15s ease, background 0.15s ease; }
     .bay-clear-btn:hover { opacity: 1; background: rgba(0, 0, 0, 0.06); }
     .bay-input-wrap.has-text .bay-clear-btn { display: inline-flex; }
     .bay-num { width: 26px; height: 26px; border-radius: 50%; background: var(--wellbeing-bg); color: var(--wellbeing); font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.25s ease; }
@@ -194,6 +225,40 @@
     .gentle-nudge-box { background: #fbfaf7; border: 1px dashed var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
     .gentle-nudge-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
     .gentle-nudge-item { font-size: 0.83rem; color: var(--text); }
+
+    /* Session Finder Modal */
+    .session-tabs { display: flex; background: var(--surface-soft); padding: 4px; border-radius: 14px; gap: 4px; }
+    .session-tab-btn { flex: 1; border: none; background: transparent; padding: 8px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+    .session-tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .breath-stage {
+      background: linear-gradient(180deg, #fdf6fa 0%, #f5f2fa 100%);
+      border: 1px solid #ebd7e3;
+      border-radius: 18px;
+      padding: 22px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .breath-orb {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f0b8d2 45%, #c8568c 100%);
+      opacity: 0.85;
+      transform: scale(0.72);
+      transition: transform 3.8s ease-in-out;
+      box-shadow: 0 8px 28px rgba(200, 86, 140, 0.25);
+    }
+    .breath-orb.expand { transform: scale(1.06); }
+    .breath-phase-text { font-size: 1rem; font-weight: 700; color: #6c2749; min-height: 1.5em; }
+    .breath-timer-text { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .yt-embed-wrap { position: relative; width: 100%; padding-bottom: 56.25%; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+    .yt-embed-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .yt-curated-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 12px; padding: 9px 11px; text-align: left; cursor: pointer; font-size: 0.8rem; display: flex; flex-direction: column; gap: 2px; }
+    .yt-curated-btn.active { background: var(--wellbeing-bg); border-color: var(--wellbeing); color: #7A3254; }
+
     .echo-popup-backdrop { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: flex-start; justify-content: center; padding: 78px 18px 24px; background: rgba(250, 249, 246, 0.14); cursor: pointer; opacity: 1; transition: opacity 0.35s ease; }
     .echo-popup-backdrop.hidden { opacity: 0; pointer-events: none; }
     .echo-popup-card { width: 100%; max-width: 440px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(226, 189, 208, 0.85); border-radius: 20px; padding: 16px 18px; box-shadow: 0 12px 34px rgba(125, 68, 94, 0.12); text-align: left; }
@@ -205,7 +270,7 @@
     .echo-popup-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--wellbeing); margin-top: 7px; flex-shrink: 0; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(39, 42, 41, 0.42); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--surface); border-radius: 22px; max-width: 460px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; border: 1px solid var(--border); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14); overflow: hidden; }
+    .modal-box { background: var(--surface); border-radius: 22px; max-width: 460px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; border: 1px solid var(--border); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14); overflow: hidden; }
     .modal-head { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
     .archive-item { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
@@ -342,12 +407,13 @@
       <div class="customise-card-overlay" onclick="openCardCustomiser('activity')">✎ Customise Movement Presets</div>
     </section>
 
-    <!-- 4. Stillness & Yoga Nidra -->
+    <!-- 4. Stillness & Yoga Nidra (with Drag-and-Drop "Find a session" circle) -->
     <section class="card" id="stillnessCard">
       <div class="card-header">
         <div class="card-title" id="stillnessCardTitle">Stillness &amp; Yoga Nidra</div>
         <div class="header-actions">
-          <button class="regen-words-btn" onclick="cycleWordBank('stillness')" title="Cycle suggestions">↻ Try different words</button>
+          <button type="button" class="session-drop-circle" id="stillnessDropZone" onclick="openStillnessSessionModal()" title="Tap or drag a stillness card here to start a guided session">◎ Find a session</button>
+          <button class="regen-words-btn" onclick="cycleWordBank('stillness')" title="Cycle suggestions">↻</button>
           <span class="pillar-tag" style="background:var(--wellbeing-bg);color:var(--wellbeing);">Wellbeing</span>
         </div>
       </div>
@@ -364,6 +430,7 @@
         </div>
         <span class="step-label" id="stillnessStep2Label">2. Allocate stillness or wellbeing</span>
         <div class="preset-grid-4" id="stillnessPresets"></div>
+        <div class="drag-hint-line">Tap to log quickly, or drag any card onto <strong>◎ Find a session</strong> to do it now.</div>
         <div class="pillar-custom-section">
           <div class="custom-row">
             <input type="text" id="customWellbeingInput" class="input-field" placeholder="Add custom stillness" onkeydown="if(event.key==='Enter') addCustomWellbeing(event)" />
@@ -533,46 +600,22 @@
       }
     }
 
-    /* 50/50 Sleep Preset Banks: 2 positive statements + 2 sleep hygiene actions per bank */
+    /* 50/50 Sleep Preset Banks */
     const SLEEP_WORD_BANKS_ADULT = [
-      {
-        statements: ["Slept like a log", "Up without snoozing"],
-        actions: ["In bed before 10:00 pm", "Low warm lighting tonight"]
-      },
-      {
-        statements: ["Deep slow sleep", "Woke feeling refreshed"],
-        actions: ["No TV/screens 1hr before bed", "Phone left outside bedroom"]
-      },
-      {
-        statements: ["Solid 7+ hours", "Clear mind early"],
-        actions: ["Cool, dark bedroom reset", "Morning daylight outside"]
-      },
-      {
-        statements: ["Drifted off easily", "Restorative afternoon nap"],
-        actions: ["No caffeine after 2:00 pm", "Warm shower or bath before bed"]
-      }
+      { statements: ["Slept like a log", "Up without snoozing"], actions: ["In bed before 10:00 pm", "Low warm lighting tonight"] },
+      { statements: ["Deep slow sleep", "Woke feeling refreshed"], actions: ["No TV/screens 1hr before bed", "Phone left outside bedroom"] },
+      { statements: ["Solid 7+ hours", "Clear mind early"], actions: ["Cool, dark bedroom reset", "Morning daylight outside"] },
+      { statements: ["Drifted off easily", "Restorative afternoon nap"], actions: ["No caffeine after 2:00 pm", "Warm shower or bath before bed"] }
     ];
 
     const SLEEP_WORD_BANKS_KID = [
-      {
-        statements: ["Cosy sleep all night", "Woke up ready to play"],
-        actions: ["Pyjamas & teeth done early", "Stories instead of TV"]
-      },
-      {
-        statements: ["Had a happy dream", "Smiley morning eyes"],
-        actions: ["Warm milky drink", "Cosy dark room ready"]
-      },
-      {
-        statements: ["Snuggled like a teddy", "Ready for breakfast fun"],
-        actions: ["Quiet reading time", "Big cuddle before lights out"]
-      },
-      {
-        statements: ["Super strong morning", "Gentle afternoon rest"],
-        actions: ["Played outside in the light", "Teddy tucked in beside me"]
-      }
+      { statements: ["Cosy sleep all night", "Woke up ready to play"], actions: ["Pyjamas & teeth done early", "Stories instead of TV"] },
+      { statements: ["Had a happy dream", "Smiley morning eyes"], actions: ["Warm milky drink", "Cosy dark room ready"] },
+      { statements: ["Snuggled like a teddy", "Ready for breakfast fun"], actions: ["Quiet reading time", "Big cuddle before lights out"] },
+      { statements: ["Super strong morning", "Gentle afternoon rest"], actions: ["Played outside in the light", "Teddy tucked in beside me"] }
     ];
 
-    /* Rotating Word Banks for Nutrition (Adult & Kid) */
+    /* Rotating Word Banks for Nutrition */
     const NUTRITION_WORD_BANKS_ADULT = [
       ["Morning Kefir", "Sourdough & Real Butter", "Whole-Food Meal", "Hydrated & Sugar-Free"],
       ["Live Yogurt / Ferment", "Rainbow Veg on Plate", "Home-Cooked Dinner", "Extra Glass of Water"],
@@ -587,7 +630,7 @@
       ["Crunchy Carrot Sticks", "Warm Soup or Stew", "Happy Tummy Food", "Big Drink of Water"]
     ];
 
-    /* Rotating Word Banks for Movement & Outdoors (Adult & Kid) */
+    /* Rotating Word Banks for Movement & Outdoors */
     const ACTIVITY_WORD_BANKS_ADULT = [
       [
         { id: "strength", name: "Dumbbell Strength", feel: "Grounded power", physWeight: 0.9, wellWeight: 0.1 },
@@ -696,21 +739,17 @@
       ]
     ];
 
+    /* Curated Stillness YouTube Embeds (Zero API key required) */
+    const CURATED_STILLNESS_VIDEOS = [
+      { id: "h_2a3tS633w", title: "10-Min NSDR / Yoga Nidra", channel: "Ally Boothroyd", mins: 10 },
+      { id: "inpok4MKVLM", title: "5-Min Meditation You Can Do Anywhere", channel: "Goodful", mins: 5 },
+      { id: "aNXKjGFUlMs", title: "4-7-8 Calm Breathing Exercise", channel: "Hands-On Meditation", mins: 5 }
+    ];
+
     /* Rolling 24-Hour Helpers */
-    function isWithin24h(ts) {
-      return typeof ts === "number" && (Date.now() - ts) < ROLLING_WINDOW_MS;
-    }
-
-    function normalizeEntry(item) {
-      if (typeof item === "string") return { label: item, ts: Date.now() };
-      return item;
-    }
-
-    function getActiveEntries(arr) {
-      if (!Array.isArray(arr)) return [];
-      return arr.map(normalizeEntry).filter(item => isWithin24h(item.ts));
-    }
-
+    function isWithin24h(ts) { return typeof ts === "number" && (Date.now() - ts) < ROLLING_WINDOW_MS; }
+    function normalizeEntry(item) { return typeof item === "string" ? { label: item, ts: Date.now() } : item; }
+    function getActiveEntries(arr) { return Array.isArray(arr) ? arr.map(normalizeEntry).filter(item => isWithin24h(item.ts)) : []; }
     function getActivePresetMap(mapObj) {
       const out = {};
       if (!mapObj || typeof mapObj !== "object") return out;
@@ -744,34 +783,24 @@
       const mins = Math.floor((Date.now() - ts) / 60000);
       if (mins < 1) return "just now";
       if (mins < 60) return `${mins}m ago`;
-      const hrs = Math.floor(mins / 60);
-      return `${hrs}h ago`;
+      return `${Math.floor(mins / 60)}h ago`;
     }
 
-    /* Bespoke Button Configs (Saved per profile in localStorage) */
     function defaultCustomPresets() {
       return {
         sleep: [],
         nutrition: [],
         activity: [],
         stillness: [],
-        gratitudePrompts: [
-          "A simple moment from today...",
-          "Someone or something appreciated...",
-          "One small win today..."
-        ]
+        gratitudePrompts: ["A simple moment from today...", "Someone or something appreciated...", "One small win today..."]
       };
     }
 
     function getCustomPresets(profileId = currentProfile) {
       const raw = localStorage.getItem(`fp_custom_presets_${profileId}`);
       if (!raw) return defaultCustomPresets();
-      try {
-        const parsed = JSON.parse(raw);
-        return { ...defaultCustomPresets(), ...parsed };
-      } catch (e) {
-        return defaultCustomPresets();
-      }
+      try { return { ...defaultCustomPresets(), ...JSON.parse(raw) }; }
+      catch (e) { return defaultCustomPresets(); }
     }
 
     function saveCustomPresets(presets, profileId = currentProfile) {
@@ -784,7 +813,6 @@
       renderUI();
     }
 
-    /* Auto-rotate Nutrition & Movement on entry when user has NO custom presets */
     function applyAutoRotationOnEntry(profileId) {
       const custom = getCustomPresets(profileId);
       if (!custom.nutrition || custom.nutrition.length === 0) {
@@ -792,21 +820,16 @@
         const next = (prev + 1) % NUTRITION_WORD_BANKS_ADULT.length;
         wordBankIdx.nutrition = next;
         localStorage.setItem(`fp_rot_nut_${profileId}`, String(next));
-      } else {
-        wordBankIdx.nutrition = 0;
-      }
+      } else wordBankIdx.nutrition = 0;
 
       if (!custom.activity || custom.activity.length === 0) {
         const prev = Number(localStorage.getItem(`fp_rot_act_${profileId}`) || "-1");
         const next = (prev + 1) % ACTIVITY_WORD_BANKS_ADULT.length;
         wordBankIdx.activity = next;
         localStorage.setItem(`fp_rot_act_${profileId}`, String(next));
-      } else {
-        wordBankIdx.activity = 0;
-      }
+      } else wordBankIdx.activity = 0;
     }
 
-    /* Per-device Home Profile (always opens to this profile on this phone) */
     let savedDefaultProfile = localStorage.getItem("fp_default_profile");
     let currentProfile = (savedDefaultProfile && householdMembers.some(m => m.id === savedDefaultProfile))
       ? savedDefaultProfile
@@ -817,7 +840,300 @@
     let isPreviewingTomorrow = false;
     let savedSnapshot = null;
 
-    /* Button-Press Floating Radial Glow System (Mirrors all 4 pillars + boosted emphasis) */
+    /* Pointer Drag-and-Drop for Stillness Presets -> "◎ Find a session" */
+    let activeDrag = null;
+    let suppressNextStillnessClick = false;
+
+    function attachStillnessDrag(btn, presetObj) {
+      btn.addEventListener("pointerdown", (e) => {
+        if (isCustomiseMode || e.button > 0) return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let ghost = null;
+        let moved = false;
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!moved && Math.hypot(dx, dy) > 10) {
+            moved = true;
+            btn.classList.add("is-dragging");
+            ghost = document.createElement("div");
+            ghost.className = "drag-ghost-pill";
+            ghost.textContent = presetObj.name;
+            document.body.appendChild(ghost);
+            const dropZone = document.getElementById("stillnessDropZone");
+            if (dropZone) dropZone.classList.add("drag-ready");
+          }
+          if (moved && ghost) {
+            ghost.style.left = ev.clientX + "px";
+            ghost.style.top = ev.clientY + "px";
+            const dropZone = document.getElementById("stillnessDropZone");
+            if (dropZone) {
+              const rect = dropZone.getBoundingClientRect();
+              const pad = 18;
+              const over = ev.clientX >= rect.left - pad && ev.clientX <= rect.right + pad &&
+                           ev.clientY >= rect.top - pad && ev.clientY <= rect.bottom + pad;
+              dropZone.classList.toggle("drag-hover", over);
+            }
+          }
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+          btn.classList.remove("is-dragging");
+          const dropZone = document.getElementById("stillnessDropZone");
+          let droppedOnTarget = false;
+          if (dropZone) {
+            if (moved) {
+              const rect = dropZone.getBoundingClientRect();
+              const pad = 18;
+              droppedOnTarget = ev.clientX >= rect.left - pad && ev.clientX <= rect.right + pad &&
+                                ev.clientY >= rect.top - pad && ev.clientY <= rect.bottom + pad;
+            }
+            dropZone.classList.remove("drag-ready", "drag-hover");
+          }
+          if (ghost) ghost.remove();
+          if (moved) {
+            suppressNextStillnessClick = true;
+            setTimeout(() => { suppressNextStillnessClick = false; }, 120);
+            if (droppedOnTarget) {
+              openStillnessSessionModal(presetObj);
+            }
+          }
+        };
+
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
+    }
+
+    /* Guided Session Modal State (Stillness & Yoga Nidra) */
+    let sessionState = {
+      presetId: "nidra_short",
+      presetName: "Short Yoga Nidra",
+      tab: "guided",
+      durationMins: 5,
+      voiceOn: true,
+      running: false,
+      timerId: null,
+      phaseTimerId: null,
+      remainingSecs: 300,
+      phaseIdx: 0,
+      selectedYtId: CURATED_STILLNESS_VIDEOS[0].id
+    };
+
+    const NIDRA_CUES = [
+      "Let your shoulders drop away from your ears.",
+      "Soften your jaw and rest your tongue gently.",
+      "Notice the weight of your hands resting still.",
+      "Breathe in softly... and let the exhale lengthen.",
+      "Feel the quiet space between your eyebrows soften.",
+      "Let the ground hold your weight completely."
+    ];
+
+    function stopSessionTimers() {
+      if (sessionState.timerId) { clearInterval(sessionState.timerId); sessionState.timerId = null; }
+      if (sessionState.phaseTimerId) { clearTimeout(sessionState.phaseTimerId); sessionState.phaseTimerId = null; }
+      sessionState.running = false;
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function speakCue(text) {
+      if (!sessionState.voiceOn || !window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.88;
+        u.pitch = 0.96;
+        u.volume = 0.7;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function formatClock(secs) {
+      const m = Math.floor(Math.max(0, secs) / 60);
+      const s = Math.max(0, secs) % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function openStillnessSessionModal(presetObj) {
+      stopSessionTimers();
+      const baseStillBank = isKidProfile()
+        ? STILLNESS_WORD_BANKS_KID[wordBankIdx.stillness % STILLNESS_WORD_BANKS_KID.length]
+        : STILLNESS_WORD_BANKS_ADULT[wordBankIdx.stillness % STILLNESS_WORD_BANKS_ADULT.length];
+      const allStill = [...baseStillBank, ...getCustomPresets().stillness];
+      const picked = presetObj || allStill[0] || { id: "nidra_short", name: "Short Yoga Nidra", baseMins: 10 };
+
+      sessionState.presetId = picked.id;
+      sessionState.presetName = picked.name;
+      sessionState.durationMins = getActiveWellbeingMinutes();
+      sessionState.remainingSecs = sessionState.durationMins * 60;
+      sessionState.phaseIdx = 0;
+      sessionState.running = false;
+
+      renderStillnessSessionModal();
+      document.getElementById("genericModal").classList.add("open");
+    }
+
+    function switchSessionTab(tab) {
+      stopSessionTimers();
+      sessionState.tab = tab;
+      renderStillnessSessionModal();
+    }
+
+    function setSessionDuration(mins) {
+      stopSessionTimers();
+      sessionState.durationMins = mins;
+      sessionState.remainingSecs = mins * 60;
+      renderStillnessSessionModal();
+    }
+
+    function toggleSessionVoice() {
+      sessionState.voiceOn = !sessionState.voiceOn;
+      if (!sessionState.voiceOn && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      renderStillnessSessionModal();
+    }
+
+    function selectCuratedYt(id) {
+      sessionState.selectedYtId = id;
+      renderStillnessSessionModal();
+    }
+
+    function launchYouTubeSearch() {
+      const qEl = document.getElementById("ytSearchQueryInput");
+      const q = (qEl ? qEl.value.trim() : `${sessionState.durationMins} minute ${sessionState.presetName}`);
+      window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
+    }
+
+    function toggleGuidedSessionRun() {
+      if (sessionState.running) {
+        stopSessionTimers();
+        renderStillnessSessionModal();
+        return;
+      }
+
+      sessionState.running = true;
+      sessionState.phaseIdx = 0;
+      if (sessionState.remainingSecs <= 0) sessionState.remainingSecs = sessionState.durationMins * 60;
+      renderStillnessSessionModal();
+
+      const orb = document.getElementById("breathOrb");
+      const phaseText = document.getElementById("breathPhaseText");
+      const timerText = document.getElementById("breathTimerText");
+      const isNidra = /nidra|rest|scan|pause|story|pillow|starfish/i.test(sessionState.presetName);
+
+      const stepPhase = () => {
+        if (!sessionState.running) return;
+        const orbEl = document.getElementById("breathOrb");
+        const textEl = document.getElementById("breathPhaseText");
+        if (isNidra) {
+          const cue = NIDRA_CUES[sessionState.phaseIdx % NIDRA_CUES.length];
+          if (textEl) textEl.textContent = cue;
+          if (orbEl) orbEl.classList.toggle("expand", sessionState.phaseIdx % 2 === 0);
+          speakCue(cue);
+          sessionState.phaseIdx++;
+          sessionState.phaseTimerId = setTimeout(stepPhase, 9000);
+        } else {
+          const phases = [
+            { label: "Breathe in gently...", expand: true, ms: 4000 },
+            { label: "Rest softly...", expand: true, ms: 2000 },
+            { label: "Slow exhale...", expand: false, ms: 5000 }
+          ];
+          const p = phases[sessionState.phaseIdx % phases.length];
+          if (textEl) textEl.textContent = p.label;
+          if (orbEl) orbEl.classList.toggle("expand", p.expand);
+          if (sessionState.phaseIdx % phases.length === 0) speakCue("Breathe in");
+          if (sessionState.phaseIdx % phases.length === 2) speakCue("Slow exhale");
+          sessionState.phaseIdx++;
+          sessionState.phaseTimerId = setTimeout(stepPhase, p.ms);
+        }
+      };
+
+      stepPhase();
+      sessionState.timerId = setInterval(() => {
+        sessionState.remainingSecs = Math.max(0, sessionState.remainingSecs - 1);
+        const tEl = document.getElementById("breathTimerText");
+        if (tEl) tEl.textContent = formatClock(sessionState.remainingSecs);
+        if (sessionState.remainingSecs <= 0) {
+          stopSessionTimers();
+          if (phaseText) phaseText.textContent = "Session complete. Well done.";
+          speakCue("Session complete. Well done.");
+          renderStillnessSessionModal();
+        }
+      }, 1000);
+    }
+
+    function logCompletedStillnessSession() {
+      stopSessionTimers();
+      const st = getState();
+      st.illuminatedStillness[sessionState.presetId] = { mins: sessionState.durationMins, ts: Date.now() };
+      spawnFloatingGlow(document.getElementById("stillnessDropZone"), "wellbeing");
+      queueProfileSave(currentProfile);
+      closeGenericModal();
+      renderUI();
+    }
+
+    function renderStillnessSessionModal() {
+      document.getElementById("modalHeaderTitle").textContent = sessionState.presetName;
+      const body = document.getElementById("modalGenericBody");
+      const defaultQuery = `${sessionState.durationMins} minute ${sessionState.presetName}${isKidProfile() ? " for kids" : " calm guided"}`;
+
+      const guidedHtml = `
+        <div class="duration-row" style="margin-bottom:4px;">
+          ${[3, 5, 10, 20].map(m => `<button class="dur-btn ${sessionState.durationMins === m ? "active-wellbeing" : ""}" onclick="setSessionDuration(${m})">${m} min</button>`).join("")}
+        </div>
+        <div class="breath-stage">
+          <div class="breath-orb" id="breathOrb"></div>
+          <div class="breath-phase-text" id="breathPhaseText">${sessionState.running ? "Settling in..." : "Ready when you are"}</div>
+          <div class="breath-timer-text" id="breathTimerText">${formatClock(sessionState.remainingSecs)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn-primary" style="background:var(--wellbeing);" onclick="toggleGuidedSessionRun()">${sessionState.running ? "Pause Session" : "Start Guided Session"}</button>
+            <button class="btn-secondary" onclick="toggleSessionVoice()">${sessionState.voiceOn ? "🔊 Voice On" : "🔇 Voice Off"}</button>
+          </div>
+        </div>
+      `;
+
+      const youtubeHtml = `
+        <div class="cloud-card">
+          <div class="cloud-label">App-Driven YouTube Search</div>
+          <div class="custom-row">
+            <input type="text" id="ytSearchQueryInput" class="input-field" value="${defaultQuery.replace(/"/g, "&quot;")}" />
+            <button class="btn-primary" onclick="launchYouTubeSearch()">Search</button>
+          </div>
+        </div>
+        <div class="yt-embed-wrap">
+          <iframe src="https://www.youtube.com/embed/${sessionState.selectedYtId}?rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="cloud-label">Curated Quick Picks</div>
+          ${CURATED_STILLNESS_VIDEOS.map(v => `
+            <button class="yt-curated-btn ${sessionState.selectedYtId === v.id ? "active" : ""}" onclick="selectCuratedYt('${v.id}')">
+              <strong>${v.title}</strong>
+              <span style="font-size:0.72rem;color:var(--text-muted);">${v.channel} · ${v.mins} min</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      body.innerHTML = `
+        <div class="session-tabs">
+          <button class="session-tab-btn ${sessionState.tab === "guided" ? "active" : ""}" onclick="switchSessionTab('guided')">Guided In-App</button>
+          <button class="session-tab-btn ${sessionState.tab === "youtube" ? "active" : ""}" onclick="switchSessionTab('youtube')">YouTube</button>
+        </div>
+        ${sessionState.tab === "guided" ? guidedHtml : youtubeHtml}
+        <button class="btn-primary" style="width:100%;" onclick="logCompletedStillnessSession()">✓ Log this ${sessionState.durationMins}m session</button>
+      `;
+    }
+
+    /* Floating Radial Glow System */
     const flightCanvas = document.getElementById("flightCanvas");
     const flightCtx = flightCanvas ? flightCanvas.getContext("2d") : null;
     let activeFlights = [];
@@ -846,7 +1162,6 @@
 
       let startX = window.innerWidth / 2;
       let startY = window.innerHeight * 0.6;
-
       if (sourceElOrEvent) {
         if (typeof sourceElOrEvent.clientX === "number" && sourceElOrEvent.clientX > 0) {
           startX = sourceElOrEvent.clientX;
@@ -862,14 +1177,10 @@
       }
 
       const stageRect = stage.getBoundingClientRect();
-      const targetX = stageRect.left + stageRect.width * (0.5 + meta.qx);
-      const targetY = stageRect.top + stageRect.height * (0.5 + meta.qy);
-
       activeFlights.push({
-        startX,
-        startY,
-        targetX,
-        targetY,
+        startX, startY,
+        targetX: stageRect.left + stageRect.width * (0.5 + meta.qx),
+        targetY: stageRect.top + stageRect.height * (0.5 + meta.qy),
         rgb: meta.rgb,
         born: performance.now(),
         hoverMs: 380,
@@ -881,18 +1192,15 @@
       if (!flightCtx) return;
       flightCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       if (activeFlights.length === 0) return;
-
       activeFlights = activeFlights.filter(f => (now - f.born) < (f.hoverMs + f.driftMs));
 
       activeFlights.forEach(f => {
         const elapsed = now - f.born;
         let x, y, radius, alpha;
-
         if (elapsed <= f.hoverMs) {
           const p = elapsed / f.hoverMs;
           const easeBloom = 1 - Math.pow(1 - p, 2);
-          x = f.startX;
-          y = f.startY - p * 8;
+          x = f.startX; y = f.startY - p * 8;
           radius = 44 + easeBloom * 46;
           alpha = 0.28 + easeBloom * 0.48;
         } else {
@@ -917,17 +1225,14 @@
           const [mr, mg, mb] = meta.rgb;
           const isBoosted = (mr === f.rgb[0] && mg === f.rgb[1] && mb === f.rgb[2]);
           const intensity = smoothIntensities[key] || 0.05;
-
           const ox = x + (meta.qx * radius * 0.95);
           const oy = y + (meta.qy * radius * 0.95);
           const miniRadius = radius * (isBoosted ? 0.72 : (0.38 + intensity * 0.32));
           const miniAlpha = alpha * (isBoosted ? 0.82 : (0.28 + intensity * 0.48));
-
           const mGrad = flightCtx.createRadialGradient(ox, oy, 0, ox, oy, miniRadius);
           mGrad.addColorStop(0, `rgba(${mr}, ${mg}, ${mb}, ${miniAlpha.toFixed(3)})`);
           mGrad.addColorStop(0.55, `rgba(${mr}, ${mg}, ${mb}, ${(miniAlpha * 0.45).toFixed(3)})`);
           mGrad.addColorStop(1, `rgba(${mr}, ${mg}, ${mb}, 0)`);
-
           flightCtx.fillStyle = mGrad;
           flightCtx.beginPath();
           flightCtx.arc(ox, oy, miniRadius, 0, Math.PI * 2);
@@ -980,9 +1285,7 @@
       const today = getTodayKey();
       if (state.gratitudeDate && state.gratitudeDate !== today) {
         const previousEntries = (state.gratitudeBays || []).filter(b => b && b.trim().length > 0);
-        if (previousEntries.length > 0) {
-          state.morningRecap = previousEntries;
-        }
+        if (previousEntries.length > 0) state.morningRecap = previousEntries;
         state.gratitudeBays = ["", "", ""];
         state.gratitudeLit = [false, false, false];
         state.energySpark = "";
@@ -994,9 +1297,7 @@
           localStorage.setItem(`fp_rolling_${profileId}`, json);
           localStorage.setItem(`fp_day_${today}_${profileId}`, json);
         }
-      } else if (!state.gratitudeDate) {
-        state.gratitudeDate = today;
-      }
+      } else if (!state.gratitudeDate) state.gratitudeDate = today;
       return state;
     }
 
@@ -1016,10 +1317,7 @@
       return rollGratitudeIfNewDay(store.profiles[currentProfile], currentProfile);
     }
 
-    function isScreensDownActive(state) {
-      return Boolean(state.screensDownTonight) && state.screensDownDate === getTodayKey();
-    }
-
+    function isScreensDownActive(state) { return Boolean(state.screensDownTonight) && state.screensDownDate === getTodayKey(); }
     function isKidProfile(profileId = currentProfile) {
       const m = householdMembers.find(item => item.id === profileId);
       return m ? m.type === "kid" : false;
@@ -1043,17 +1341,13 @@
 
     function selectDuration(dur) {
       selectedDuration = dur;
-      document.querySelectorAll("#durationButtons .dur-btn").forEach(btn => {
-        btn.classList.toggle("active", String(btn.dataset.dur) === String(dur));
-      });
+      document.querySelectorAll("#durationButtons .dur-btn").forEach(btn => btn.classList.toggle("active", String(btn.dataset.dur) === String(dur)));
       document.getElementById("customMinsWrap").classList.toggle("visible", dur === "custom");
     }
 
     function selectWellbeingDuration(dur) {
       selectedWellbeingDuration = dur;
-      document.querySelectorAll("#wellbeingDurationButtons .dur-btn").forEach(btn => {
-        btn.classList.toggle("active-wellbeing", String(btn.dataset.dur) === String(dur));
-      });
+      document.querySelectorAll("#wellbeingDurationButtons .dur-btn").forEach(btn => btn.classList.toggle("active-wellbeing", String(btn.dataset.dur) === String(dur)));
       document.getElementById("customWellbeingMinsWrap").classList.toggle("visible", dur === "custom");
     }
 
@@ -1079,7 +1373,6 @@
       document.getElementById("customiseBtnIcon").textContent = isCustomiseMode ? "✓" : "⚙";
     }
 
-    /* Bespoke Button Assignment Modal */
     function openCardCustomiser(pillarName) {
       const presets = getCustomPresets();
       const memberName = householdMembers.find(m => m.id === currentProfile)?.name || currentProfile;
@@ -1097,12 +1390,7 @@
           <button class="btn-primary" onclick="saveGratitudePrompts()">Save Prompts</button>
         `;
       } else {
-        const titles = {
-          sleep: "Sleep & Hygiene",
-          nutrition: "Nutrition",
-          activity: "Movement & Outdoors",
-          stillness: "Stillness & Wellbeing"
-        };
+        const titles = { sleep: "Sleep & Hygiene", nutrition: "Nutrition", activity: "Movement & Outdoors", stillness: "Stillness & Wellbeing" };
         const isCardGrid = pillarName === "activity" || pillarName === "stillness";
         const list = presets[pillarName] || [];
         document.getElementById("modalHeaderTitle").textContent = `Customise ${titles[pillarName]} (${memberName})`;
@@ -1110,7 +1398,7 @@
           <p style="font-size:0.84rem;color:var(--text-muted);">Add bespoke buttons that stay as default starting options for <strong>${memberName}</strong>:</p>
           <div class="cloud-card">
             <div class="cloud-label">Add Bespoke Button</div>
-            <input type="text" id="newCustomPresetName" class="input-field" placeholder="Button name (e.g. ${pillarName === 'sleep' ? 'Chamomile tea' : pillarName === 'nutrition' ? 'Bone broth' : pillarName === 'activity' ? 'Dog walk' : 'Stretching'})" />
+            <input type="text" id="newCustomPresetName" class="input-field" placeholder="Button name" />
             ${isCardGrid ? `<input type="text" id="newCustomPresetFeel" class="input-field" placeholder="Short subtitle / feel (optional)" />` : ""}
             <button class="btn-primary" onclick="addBespokePreset('${pillarName}')">+ Add Button</button>
           </div>
@@ -1133,21 +1421,18 @@
       const feelEl = document.getElementById("newCustomPresetFeel");
       const name = nameEl ? nameEl.value.trim() : "";
       if (!name) return;
-
       const presets = getCustomPresets();
       if (pillarName === "activity" || pillarName === "stillness") {
         const feel = feelEl ? feelEl.value.trim() : "Custom preset";
         presets[pillarName].push({
           id: "cust_" + Date.now().toString(36),
-          name,
-          feel: feel || "Custom preset",
+          name, feel: feel || "Custom preset",
           physWeight: pillarName === "activity" ? 0.75 : 0,
           wellWeight: pillarName === "activity" ? 0.25 : 1
         });
       } else {
         if (!presets[pillarName].includes(name)) presets[pillarName].push(name);
       }
-
       saveCustomPresets(presets);
       renderUI();
       openCardCustomiser(pillarName);
@@ -1180,7 +1465,6 @@
       renderUI();
     }
 
-    /* 1. Sleep Handlers (Rolling 24h) */
     function toggleSleepMorning(label, ev) {
       const st = getState();
       toggleTimestampedLabel(st.sleepMorning, label, ev, "sleep");
@@ -1192,8 +1476,7 @@
       const input = document.getElementById("customSleepInput");
       const val = input.value.trim();
       if (!val) return;
-      const st = getState();
-      st.customSleepLogs.push({ label: val, ts: Date.now() });
+      getState().customSleepLogs.push({ label: val, ts: Date.now() });
       spawnFloatingGlow(ev || input, "sleep");
       input.value = "";
       queueProfileSave(currentProfile);
@@ -1202,18 +1485,14 @@
 
     function removeCustomSleep(ts, label) {
       const st = getState();
-      st.customSleepLogs = st.customSleepLogs.filter(i => {
-        const norm = normalizeEntry(i);
-        return !(norm.label === label && norm.ts === ts);
-      });
+      st.customSleepLogs = st.customSleepLogs.filter(i => { const n = normalizeEntry(i); return !(n.label === label && n.ts === ts); });
       queueProfileSave(currentProfile);
       renderUI();
     }
 
     function toggleScreensDown(ev) {
       const st = getState();
-      const active = isScreensDownActive(st);
-      if (!active) {
+      if (!isScreensDownActive(st)) {
         st.screensDownTonight = true;
         st.screensDownDate = getTodayKey();
         spawnFloatingGlow(ev, "sleep");
@@ -1225,7 +1504,6 @@
       renderUI();
     }
 
-    /* 2. Nutrition Handlers (Rolling 24h) */
     function toggleNutrition(label, ev) {
       const st = getState();
       toggleTimestampedLabel(st.nutrition, label, ev, "nutrition");
@@ -1237,8 +1515,7 @@
       const input = document.getElementById("customNutritionInput");
       const val = input.value.trim();
       if (!val) return;
-      const st = getState();
-      st.customNutritionLogs.push({ label: val, ts: Date.now() });
+      getState().customNutritionLogs.push({ label: val, ts: Date.now() });
       spawnFloatingGlow(ev || input, "nutrition");
       input.value = "";
       queueProfileSave(currentProfile);
@@ -1247,28 +1524,19 @@
 
     function removeCustomNutrition(ts, label) {
       const st = getState();
-      st.customNutritionLogs = st.customNutritionLogs.filter(i => {
-        const norm = normalizeEntry(i);
-        return !(norm.label === label && norm.ts === ts);
-      });
+      st.customNutritionLogs = st.customNutritionLogs.filter(i => { const n = normalizeEntry(i); return !(n.label === label && n.ts === ts); });
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    /* 3. Movement & Outdoors Handlers (Rolling 24h) */
     function toggleActivityPreset(presetId, ev) {
       const st = getState();
       const now = Date.now();
       const existing = st.illuminatedPresets[presetId];
-      if (!existing || (existing.ts && !isWithin24h(existing.ts))) {
+      if (!existing || (existing.ts && !isWithin24h(existing.ts)) || (existing.ts && (now - existing.ts) > REFRESH_AFTER_MS)) {
         st.illuminatedPresets[presetId] = { mins: getActiveMinutes(), ts: now };
         spawnFloatingGlow(ev, "activity");
-      } else if (existing.ts && (now - existing.ts) > REFRESH_AFTER_MS) {
-        st.illuminatedPresets[presetId] = { mins: getActiveMinutes(), ts: now };
-        spawnFloatingGlow(ev, "activity");
-      } else {
-        delete st.illuminatedPresets[presetId];
-      }
+      } else delete st.illuminatedPresets[presetId];
       queueProfileSave(currentProfile);
       renderUI();
     }
@@ -1277,8 +1545,7 @@
       const input = document.getElementById("bespokeActivityInput");
       const val = input.value.trim();
       if (!val) return;
-      const st = getState();
-      st.bespokeActivityLogs.push({ label: val, mins: getActiveMinutes(), ts: Date.now() });
+      getState().bespokeActivityLogs.push({ label: val, mins: getActiveMinutes(), ts: Date.now() });
       spawnFloatingGlow(ev || input, "activity");
       input.value = "";
       queueProfileSave(currentProfile);
@@ -1292,20 +1559,15 @@
       renderUI();
     }
 
-    /* 4. Stillness & Wellbeing Handlers (Rolling 24h) */
     function toggleStillnessPreset(presetId, ev) {
+      if (suppressNextStillnessClick) return;
       const st = getState();
       const now = Date.now();
       const existing = st.illuminatedStillness[presetId];
-      if (!existing || (existing.ts && !isWithin24h(existing.ts))) {
+      if (!existing || (existing.ts && !isWithin24h(existing.ts)) || (existing.ts && (now - existing.ts) > REFRESH_AFTER_MS)) {
         st.illuminatedStillness[presetId] = { mins: getActiveWellbeingMinutes(), ts: now };
         spawnFloatingGlow(ev, "wellbeing");
-      } else if (existing.ts && (now - existing.ts) > REFRESH_AFTER_MS) {
-        st.illuminatedStillness[presetId] = { mins: getActiveWellbeingMinutes(), ts: now };
-        spawnFloatingGlow(ev, "wellbeing");
-      } else {
-        delete st.illuminatedStillness[presetId];
-      }
+      } else delete st.illuminatedStillness[presetId];
       queueProfileSave(currentProfile);
       renderUI();
     }
@@ -1314,8 +1576,7 @@
       const input = document.getElementById("customWellbeingInput");
       const val = input.value.trim();
       if (!val) return;
-      const st = getState();
-      st.customWellbeingLogs.push({ label: val, mins: getActiveWellbeingMinutes(), ts: Date.now() });
+      getState().customWellbeingLogs.push({ label: val, mins: getActiveWellbeingMinutes(), ts: Date.now() });
       spawnFloatingGlow(ev || input, "wellbeing");
       input.value = "";
       queueProfileSave(currentProfile);
@@ -1329,13 +1590,10 @@
       renderUI();
     }
 
-    /* 5. Gratitude & Energy Spark Handlers */
     function toggleBayClearBtn(idx) {
       const inp = document.getElementById(`bayInput${idx}`);
       const wrap = document.getElementById(`bayWrap${idx}`);
-      if (wrap && inp) {
-        wrap.classList.toggle("has-text", inp.value.length > 0);
-      }
+      if (wrap && inp) wrap.classList.toggle("has-text", inp.value.length > 0);
     }
 
     function clearGratitudeBay(idx) {
@@ -1344,10 +1602,7 @@
       st.gratitudeLit[idx] = false;
       st.gratitudeDate = getTodayKey();
       const inp = document.getElementById(`bayInput${idx}`);
-      if (inp) {
-        inp.value = "";
-        inp.focus();
-      }
+      if (inp) { inp.value = ""; inp.focus(); }
       toggleBayClearBtn(idx);
       queueProfileSave(currentProfile);
       renderUI();
@@ -1372,26 +1627,19 @@
     function toggleSparkClearBtn() {
       const inp = document.getElementById("sparkEnergyInput");
       const wrap = document.getElementById("sparkWrap");
-      if (wrap && inp) {
-        wrap.classList.toggle("has-text", inp.value.length > 0);
-      }
+      if (wrap && inp) wrap.classList.toggle("has-text", inp.value.length > 0);
     }
 
     function handleSparkLeave(el) {
-      const st = getState();
-      st.energySpark = el.value.trim();
+      getState().energySpark = el.value.trim();
       queueProfileSave(currentProfile);
       renderUI();
     }
 
     function clearSparkEnergy() {
-      const st = getState();
-      st.energySpark = "";
+      getState().energySpark = "";
       const inp = document.getElementById("sparkEnergyInput");
-      if (inp) {
-        inp.value = "";
-        inp.focus();
-      }
+      if (inp) { inp.value = ""; inp.focus(); }
       toggleSparkClearBtn();
       queueProfileSave(currentProfile);
       renderUI();
@@ -1402,11 +1650,7 @@
       st.paperGratitudeLogged = true;
       st.gratitudeLit = [true, true, true];
       st.gratitudeDate = getTodayKey();
-      st.gratitudeBays = [
-        "Written in bedside paper journal",
-        "Offline daily gratitude",
-        "Mindful screens-down reflection"
-      ];
+      st.gratitudeBays = ["Written in bedside paper journal", "Offline daily gratitude", "Mindful screens-down reflection"];
       const memberName = householdMembers.find(m => m.id === currentProfile)?.name || currentProfile;
       store.archive.unshift({ date: "Today", profile: memberName, text: "Offline bedside paper gratitude reflection" });
       spawnFloatingGlow(ev, "wellbeing");
@@ -1414,10 +1658,8 @@
       renderUI();
     }
 
-    /* Low-Battery / Hard Day Reframe Mode */
     function selectHardDayTag(tag) {
-      const st = getState();
-      st.hardDayTag = tag;
+      getState().hardDayTag = tag;
       pearlescentShimmerUntil = performance.now() + 4200;
       queueProfileSave(currentProfile);
       openHardDayModal();
@@ -1426,18 +1668,9 @@
     function openHardDayModal() {
       const st = getState();
       const kid = isKidProfile();
-      document.getElementById("modalHeaderTitle").textContent = kid
-        ? "It's okay to have a tricky day"
-        : "Low-Battery / Hard Day Reset";
-
-      const tags = kid
-        ? ["I feel sad", "I feel tired", "I feel frustrated today"]
-        : ["Rest", "Fresh Air", "Company", "Novelty", "Just Survival"];
-
-      const promptHeading = kid
-        ? "How are you feeling right now?"
-        : "Which ingredient feels missing right now?";
-
+      document.getElementById("modalHeaderTitle").textContent = kid ? "It's okay to have a tricky day" : "Low-Battery / Hard Day Reset";
+      const tags = kid ? ["I feel sad", "I feel tired", "I feel frustrated today"] : ["Rest", "Fresh Air", "Company", "Novelty", "Just Survival"];
+      const promptHeading = kid ? "How are you feeling right now?" : "Which ingredient feels missing right now?";
       const validationMsg = st.hardDayTag
         ? (kid
           ? `Thank you for telling me "${st.hardDayTag}". You are safe and loved—even tiny steps count today.`
@@ -1446,37 +1679,20 @@
             : `Noticing that "${st.hardDayTag}" feels missing is a gentle reset, not a failure.`))
         : "";
 
-      // Check unlogged supportive actions gently (never pushing Screens Down / screen time)
       const hasStillness = Object.keys(getActivePresetMap(st.illuminatedStillness)).length > 0 || getActiveEntries(st.customWellbeingLogs).length > 0;
       const hasMovement = Object.keys(getActivePresetMap(st.illuminatedPresets)).length > 0 || getActiveEntries(st.bespokeActivityLogs).length > 0;
       const hasGratitude = st.gratitudeLit.some(Boolean);
-
       const nudges = [];
-      if (!hasStillness) {
-        nudges.push(kid
-          ? "A couple of slow balloon belly breaths or a cosy cuddle."
-          : "Even 2 minutes of quiet breathwork or stillness might feel kind.");
-      }
-      if (!hasMovement) {
-        nudges.push(kid
-          ? "A tiny stretch or stepping outside for a minute."
-          : "A gentle stretch or a brief step into fresh air could soften the day.");
-      }
-      if (!hasGratitude) {
-        nudges.push(kid
-          ? "One tiny thing that made you smile, whenever you're ready."
-          : "If it feels easy later, jot down one tiny good moment in Daily Gratitude.");
-      }
+      if (!hasStillness) nudges.push(kid ? "A couple of slow balloon belly breaths or a cosy cuddle." : "Even 2 minutes of quiet breathwork or stillness might feel kind.");
+      if (!hasMovement) nudges.push(kid ? "A tiny stretch or stepping outside for a minute." : "A gentle stretch or a brief step into fresh air could soften the day.");
+      if (!hasGratitude) nudges.push(kid ? "One tiny thing that made you smile, whenever you're ready." : "If it feels easy later, jot down one tiny good moment in Daily Gratitude.");
 
-      const items = store.archive;
-      const pick = items[Math.floor(Math.random() * items.length)] || { text: "Showing up today was enough.", date: "Recently" };
+      const pick = store.archive[Math.floor(Math.random() * store.archive.length)] || { text: "Showing up today was enough.", date: "Recently" };
 
       document.getElementById("modalGenericBody").innerHTML = `
         <div style="display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:0.84rem;font-weight:700;color:var(--text);">${promptHeading}</div>
-          <div class="hard-day-tags">
-            ${tags.map(t => `<button class="hard-day-tag ${st.hardDayTag === t ? "selected" : ""}" onclick="selectHardDayTag('${t.replace(/'/g, "\\'")}')">${t}</button>`).join("")}
-          </div>
+          <div class="hard-day-tags">${tags.map(t => `<button class="hard-day-tag ${st.hardDayTag === t ? "selected" : ""}" onclick="selectHardDayTag('${t.replace(/'/g, "\\'")}')">${t}</button>`).join("")}</div>
           ${validationMsg ? `<div class="hard-day-validation">${validationMsg}</div>` : ""}
         </div>
         ${nudges.length > 0 ? `
@@ -1496,7 +1712,7 @@
     }
 
     function openVaultModal() {
-      document.getElementById("modalHeaderTitle").textContent = "Gratitude Vault &amp; Reflections";
+      document.getElementById("modalHeaderTitle").textContent = "Gratitude Vault & Reflections";
       document.getElementById("modalGenericBody").innerHTML = store.archive.length
         ? store.archive.map(a => `<div class="archive-item"><div class="archive-date">${a.date} · ${a.profile}</div><div class="archive-text">${a.text}</div></div>`).join("")
         : `<p style="font-size:0.86rem;color:var(--text-muted);">Your saved gratitude reflections will gather here.</p>`;
@@ -1504,13 +1720,12 @@
     }
 
     function closeGenericModal() {
+      stopSessionTimers();
       document.getElementById("genericModal").classList.remove("open");
     }
 
-    /* 6. Honesty Box Handlers */
     function quickSetScrollMins(mins) {
-      const st = getState();
-      st.scrollMins = mins;
+      getState().scrollMins = mins;
       document.getElementById("scrollMinsInput").value = mins;
       queueProfileSave(currentProfile);
       renderUI();
@@ -1519,8 +1734,7 @@
     function addScrollMins() {
       const val = parseInt(document.getElementById("scrollMinsInput").value, 10);
       if (isNaN(val) || val < 0) return;
-      const st = getState();
-      st.scrollMins = val;
+      getState().scrollMins = val;
       queueProfileSave(currentProfile);
       renderUI();
     }
@@ -1528,8 +1742,7 @@
     function applyWorkDeduction() {
       const val = parseInt(document.getElementById("workDeductionInput").value, 10);
       if (isNaN(val) || val < 0) return;
-      const st = getState();
-      st.workDeductionMins = val;
+      getState().workDeductionMins = val;
       queueProfileSave(currentProfile);
       renderUI();
     }
@@ -1537,13 +1750,11 @@
     function applyLongformOffset() {
       const val = parseInt(document.getElementById("youtubeLongformInput").value, 10);
       if (isNaN(val) || val < 0) return;
-      const st = getState();
-      st.longformOffsetMins = val;
+      getState().longformOffsetMins = val;
       queueProfileSave(currentProfile);
       renderUI();
     }
 
-    /* 7. Tomorrow Morning Simulation & Gratitude Echo */
     function toggleTomorrowPreview() {
       const st = getState();
       if (!isPreviewingTomorrow) {
@@ -1558,30 +1769,21 @@
         isPreviewingTomorrow = true;
         renderUI();
         if (fresh.morningRecap && fresh.morningRecap.length > 0) {
-          document.getElementById("morningRecapList").innerHTML = fresh.morningRecap
-            .map(item => `<li><span class="echo-popup-dot"></span><span>${item}</span></li>`)
-            .join("");
+          document.getElementById("morningRecapList").innerHTML = fresh.morningRecap.map(item => `<li><span class="echo-popup-dot"></span><span>${item}</span></li>`).join("");
           document.getElementById("echoPopupBackdrop").classList.remove("hidden");
         }
       } else {
-        if (savedSnapshot) {
-          store.profiles[currentProfile] = savedSnapshot;
-          savedSnapshot = null;
-        }
+        if (savedSnapshot) { store.profiles[currentProfile] = savedSnapshot; savedSnapshot = null; }
         isPreviewingTomorrow = false;
         dismissGratitudeEcho();
         renderUI();
       }
     }
 
-    function dismissGratitudeEcho() {
-      document.getElementById("echoPopupBackdrop").classList.add("hidden");
-    }
+    function dismissGratitudeEcho() { document.getElementById("echoPopupBackdrop").classList.add("hidden"); }
 
-    /* Visualizer Math (Rolling 24-Hour Window; Pledge & Gratitude Bays Reset at Midnight) */
     function computePillarIntensities(state) {
       const BASE_FLOOR = 0.05;
-
       const activeNut = getActiveEntries(state.nutrition).length + getActiveEntries(state.customNutritionLogs).length;
       const nutrition = activeNut === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + activeNut * 0.28);
 
@@ -1590,31 +1792,24 @@
         : ACTIVITY_WORD_BANKS_ADULT[wordBankIdx.activity % ACTIVITY_WORD_BANKS_ADULT.length];
       const actList = [...baseActBank, ...getCustomPresets().activity];
       const activePresets = getActivePresetMap(state.illuminatedPresets);
-      let physScore = 0;
-      let crossCalmScore = 0;
+      let physScore = 0, crossCalmScore = 0;
       Object.entries(activePresets).forEach(([id, entry]) => {
         const preset = actList.find(p => p.id === id) || { physWeight: 0.7, wellWeight: 0.3 };
         const durScale = Math.min(1.4, Math.max(0.7, (entry.mins || 10) / 15));
         physScore += 0.36 * preset.physWeight * durScale;
         crossCalmScore += 0.22 * preset.wellWeight * durScale;
       });
-      const activeBespokeAct = getActiveEntries(state.bespokeActivityLogs).length;
-      physScore += activeBespokeAct * 0.30;
+      physScore += getActiveEntries(state.bespokeActivityLogs).length * 0.30;
       const activity = physScore === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + physScore);
 
       const sleepCount = getActiveEntries(state.sleepMorning).length + getActiveEntries(state.customSleepLogs).length;
-      const screensDownActive = isScreensDownActive(state);
-      const sleepProgress =
-        (state.carriedSleepGlow ? 0.45 : 0) +
-        (sleepCount > 0 ? Math.min(0.65, sleepCount * 0.28) : 0) +
-        (screensDownActive ? 0.35 : 0);
+      const sleepProgress = (state.carriedSleepGlow ? 0.45 : 0) + (sleepCount > 0 ? Math.min(0.65, sleepCount * 0.28) : 0) + (isScreensDownActive(state) ? 0.35 : 0);
       const sleep = sleepProgress === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + sleepProgress);
 
       const gratCount = state.gratitudeLit.filter(Boolean).length;
       const stillCount = Object.keys(getActivePresetMap(state.illuminatedStillness)).length + getActiveEntries(state.customWellbeingLogs).length;
       const wellProgress = gratCount * 0.24 + stillCount * 0.30 + crossCalmScore;
       const wellbeing = wellProgress === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + wellProgress);
-
       return { nutrition, activity, sleep, wellbeing };
     }
 
@@ -1624,98 +1819,58 @@
 
     function drawBlob(ctx, x, y, radius, innerRgba, midRgba, outerRgba) {
       const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
-      grad.addColorStop(0, innerRgba);
-      grad.addColorStop(0.54, midRgba);
-      grad.addColorStop(1, outerRgba);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
+      grad.addColorStop(0, innerRgba); grad.addColorStop(0.54, midRgba); grad.addColorStop(1, outerRgba);
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
     }
 
     function paintRadialScene(ctx, width, height, t, now) {
       const cx = width / 2, cy = height / 2;
       ctx.clearRect(0, 0, width, height);
-      const isKid = document.body.classList.contains("kid-mode");
-      if (isKid) {
+      if (document.body.classList.contains("kid-mode")) {
         drawBlob(ctx, cx, cy, 195, "rgba(245, 238, 252, 0.50)", "rgba(253, 242, 247, 0.28)", "rgba(255,255,255,0)");
       }
-
       const pillars = [
         { dx: -72, dy: -66, rgb: [42, 168, 112], val: smoothIntensities.nutrition },
         { dx: 76, dy: -60, rgb: [242, 122, 38], val: smoothIntensities.activity },
         { dx: -68, dy: 68, rgb: [74, 102, 212], val: smoothIntensities.sleep },
         { dx: 74, dy: 64, rgb: [214, 88, 148], val: smoothIntensities.wellbeing }
       ];
-
-      // 1. Slow ambient mist currents (~11.8s cycle)
-      const cycleDuration = 11.8;
       pillars.forEach((p, idx) => {
-        const phase = ((t / cycleDuration) + idx * 0.25) % 1;
+        const phase = ((t / 11.8) + idx * 0.25) % 1;
         const ease = phase * (2 - phase);
-        const startY = height * 0.90;
-        const targetY = cy + p.dy * 0.30;
-        const orbY = startY + (targetY - startY) * ease;
+        const orbY = height * 0.90 + (cy + p.dy * 0.30 - height * 0.90) * ease;
         const orbX = cx + p.dx * 0.52 + Math.sin(t * 0.52 + idx * 1.7) * 20;
         const envelope = Math.sin(phase * Math.PI);
         const intensityBoost = 0.30 + p.val * 0.70;
-        const orbRadius = 110 + p.val * 65 + envelope * 32;
         const [r, g, b] = p.rgb;
-        const innerA = (0.16 * envelope * intensityBoost).toFixed(3);
-        const midA = (0.07 * envelope * intensityBoost).toFixed(3);
-        drawBlob(ctx, orbX, orbY, orbRadius, `rgba(${r}, ${g}, ${b}, ${innerA})`, `rgba(${r}, ${g}, ${b}, ${midA})`, `rgba(${r}, ${g}, ${b}, 0)`);
+        drawBlob(ctx, orbX, orbY, 110 + p.val * 65 + envelope * 32, `rgba(${r}, ${g}, ${b}, ${(0.16 * envelope * intensityBoost).toFixed(3)})`, `rgba(${r}, ${g}, ${b}, ${(0.07 * envelope * intensityBoost).toFixed(3)})`, `rgba(${r}, ${g}, ${b}, 0)`);
       });
-
-      // 2. Main four-pillar spatially expanding watercolor blooms
       pillars.forEach((p, idx) => {
-        const v = p.val;
-        const breathe = Math.sin(t * 1.2 + idx * 1.5) * 6;
-        const bx = cx + p.dx * (0.45 + v * 0.75);
-        const by = cy + p.dy * (0.45 + v * 0.75);
-        const radius = 55 + v * 115 + breathe;
-        const [r, g, b] = p.rgb;
-        drawBlob(ctx, bx, by, radius, `rgba(${r}, ${g}, ${b}, ${(0.15 + v * 0.65).toFixed(3)})`, `rgba(${r}, ${g}, ${b}, ${(0.05 + v * 0.35).toFixed(3)})`, `rgba(${r}, ${g}, ${b}, 0)`);
+        const v = p.val, breathe = Math.sin(t * 1.2 + idx * 1.5) * 6, [r, g, b] = p.rgb;
+        drawBlob(ctx, cx + p.dx * (0.45 + v * 0.75), cy + p.dy * (0.45 + v * 0.75), 55 + v * 115 + breathe, `rgba(${r}, ${g}, ${b}, ${(0.15 + v * 0.65).toFixed(3)})`, `rgba(${r}, ${g}, ${b}, ${(0.05 + v * 0.35).toFixed(3)})`, `rgba(${r}, ${g}, ${b}, 0)`);
       });
-
-      // 3. Soft pearlescent center core (gentle shimmer when validating Hard Day / Rest)
       const shimmerActive = now < pearlescentShimmerUntil;
       const shimmerPulse = shimmerActive ? (0.5 + 0.5 * Math.sin(t * 4.2)) : 0;
-      const coreRadius = shimmerActive ? (96 + shimmerPulse * 56) : 75;
-      drawBlob(
-        ctx,
-        cx,
-        cy,
-        coreRadius,
+      drawBlob(ctx, cx, cy, shimmerActive ? (96 + shimmerPulse * 56) : 75,
         shimmerActive ? `rgba(255, 250, 255, ${(0.88 + shimmerPulse * 0.10).toFixed(3)})` : "rgba(255, 255, 255, 0.85)",
         shimmerActive ? `rgba(232, 224, 248, ${(0.42 + shimmerPulse * 0.25).toFixed(3)})` : "rgba(255, 253, 248, 0.45)",
-        "rgba(255, 255, 255, 0)"
-      );
+        "rgba(255, 255, 255, 0)");
       if (shimmerActive) {
-        drawBlob(
-          ctx,
-          cx + Math.sin(t * 1.8) * 18,
-          cy + Math.cos(t * 1.6) * 14,
-          120 + shimmerPulse * 35,
-          `rgba(244, 236, 252, ${(0.32 * shimmerPulse).toFixed(3)})`,
-          `rgba(230, 242, 255, ${(0.16 * shimmerPulse).toFixed(3)})`,
-          "rgba(255, 255, 255, 0)"
-        );
+        drawBlob(ctx, cx + Math.sin(t * 1.8) * 18, cy + Math.cos(t * 1.6) * 14, 120 + shimmerPulse * 35, `rgba(244, 236, 252, ${(0.32 * shimmerPulse).toFixed(3)})`, `rgba(230, 242, 255, ${(0.16 * shimmerPulse).toFixed(3)})`, "rgba(255, 255, 255, 0)");
       }
     }
 
     function renderLoop(now) {
-      const t = now * 0.001;
       const target = computePillarIntensities(getState());
       smoothIntensities.nutrition += (target.nutrition - smoothIntensities.nutrition) * 0.065;
       smoothIntensities.activity += (target.activity - smoothIntensities.activity) * 0.065;
       smoothIntensities.sleep += (target.sleep - smoothIntensities.sleep) * 0.065;
       smoothIntensities.wellbeing += (target.wellbeing - smoothIntensities.wellbeing) * 0.065;
-      if (mainCtx) paintRadialScene(mainCtx, mainCanvas.width, mainCanvas.height, t, now);
+      if (mainCtx) paintRadialScene(mainCtx, mainCanvas.width, mainCanvas.height, now * 0.001, now);
       renderFlightOrbs(now);
       requestAnimationFrame(renderLoop);
     }
 
-    /* Full UI Rendering */
     function renderUI() {
       const state = getState();
       const kid = isKidProfile();
@@ -1727,46 +1882,25 @@
         `<button class="profile-btn ${m.id === currentProfile ? "active" : ""}" onclick="switchProfile('${m.id}')">${m.name}</button>`
       ).join("");
 
-      // 1. Sleep & Hygiene (50/50 split: 2 Positive Statements + 2 Hygiene Actions)
       const activeSleep = getActiveEntries(state.sleepMorning);
       const findSleepEntry = (label) => activeSleep.find(e => e.label === label);
-      const sleepBankObj = kid
-        ? SLEEP_WORD_BANKS_KID[wordBankIdx.sleep % SLEEP_WORD_BANKS_KID.length]
-        : SLEEP_WORD_BANKS_ADULT[wordBankIdx.sleep % SLEEP_WORD_BANKS_ADULT.length];
-
+      const sleepBankObj = kid ? SLEEP_WORD_BANKS_KID[wordBankIdx.sleep % SLEEP_WORD_BANKS_KID.length] : SLEEP_WORD_BANKS_ADULT[wordBankIdx.sleep % SLEEP_WORD_BANKS_ADULT.length];
       const renderSleepPill = (p) => {
         const entry = findSleepEntry(p);
         const age = entry ? formatAgeHint(entry.ts) : "";
         return `<button class="action-pill ${entry ? "done-sleep" : ""}" onclick="toggleSleepMorning('${p.replace(/'/g, "\\'")}', event)">${entry ? "✓" : "+"} ${p}${age ? ` <span style="font-size:0.7rem;opacity:0.7;">(${age})</span>` : ""}</button>`;
       };
-
-      let sleepHtml = `
-        <span class="sleep-sub-label">How I slept</span>
-        <div class="pill-grid">${sleepBankObj.statements.map(renderSleepPill).join("")}</div>
-        <span class="sleep-sub-label">Sleep hygiene actions</span>
-        <div class="pill-grid">${sleepBankObj.actions.map(renderSleepPill).join("")}</div>
-      `;
-      if (customPresets.sleep.length > 0) {
-        sleepHtml += `
-          <span class="sleep-sub-label">My bespoke buttons</span>
-          <div class="pill-grid">${customPresets.sleep.map(renderSleepPill).join("")}</div>
-        `;
-      }
+      let sleepHtml = `<span class="sleep-sub-label">How I slept</span><div class="pill-grid">${sleepBankObj.statements.map(renderSleepPill).join("")}</div><span class="sleep-sub-label">Sleep hygiene actions</span><div class="pill-grid">${sleepBankObj.actions.map(renderSleepPill).join("")}</div>`;
+      if (customPresets.sleep.length > 0) sleepHtml += `<span class="sleep-sub-label">My bespoke buttons</span><div class="pill-grid">${customPresets.sleep.map(renderSleepPill).join("")}</div>`;
       document.getElementById("sleepMorningPills").innerHTML = sleepHtml;
-
       document.getElementById("customSleepChips").innerHTML = getActiveEntries(state.customSleepLogs).map(item =>
         `<span class="custom-chip chip-sleep">${item.label}${formatAgeHint(item.ts) ? ` (${formatAgeHint(item.ts)})` : ""}<button class="chip-remove" onclick="removeCustomSleep(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
-      // 2. Nutrition (Custom buttons default first; rotating word bank when none set or refreshed)
       const activeNut = getActiveEntries(state.nutrition);
       const findNutEntry = (label) => activeNut.find(e => e.label === label);
-      const baseNutBank = kid
-        ? NUTRITION_WORD_BANKS_KID[wordBankIdx.nutrition % NUTRITION_WORD_BANKS_KID.length]
-        : NUTRITION_WORD_BANKS_ADULT[wordBankIdx.nutrition % NUTRITION_WORD_BANKS_ADULT.length];
-      const nutList = customPresets.nutrition.length > 0
-        ? [...customPresets.nutrition, ...baseNutBank]
-        : baseNutBank;
+      const baseNutBank = kid ? NUTRITION_WORD_BANKS_KID[wordBankIdx.nutrition % NUTRITION_WORD_BANKS_KID.length] : NUTRITION_WORD_BANKS_ADULT[wordBankIdx.nutrition % NUTRITION_WORD_BANKS_ADULT.length];
+      const nutList = customPresets.nutrition.length > 0 ? [...customPresets.nutrition, ...baseNutBank] : baseNutBank;
       document.getElementById("nutritionPills").innerHTML = nutList.map(p => {
         const entry = findNutEntry(p);
         const age = entry ? formatAgeHint(entry.ts) : "";
@@ -1776,47 +1910,35 @@
         `<span class="custom-chip chip-nutrition">${item.label}${formatAgeHint(item.ts) ? ` (${formatAgeHint(item.ts)})` : ""}<button class="chip-remove" onclick="removeCustomNutrition(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
-      // 3. Movement & Outdoors (Custom buttons default first; rotating word bank when none set or refreshed)
       const activeActMap = getActivePresetMap(state.illuminatedPresets);
-      const baseActBank = kid
-        ? ACTIVITY_WORD_BANKS_KID[wordBankIdx.activity % ACTIVITY_WORD_BANKS_KID.length]
-        : ACTIVITY_WORD_BANKS_ADULT[wordBankIdx.activity % ACTIVITY_WORD_BANKS_ADULT.length];
-      const actList = customPresets.activity.length > 0
-        ? [...customPresets.activity, ...baseActBank]
-        : baseActBank;
+      const baseActBank = kid ? ACTIVITY_WORD_BANKS_KID[wordBankIdx.activity % ACTIVITY_WORD_BANKS_KID.length] : ACTIVITY_WORD_BANKS_ADULT[wordBankIdx.activity % ACTIVITY_WORD_BANKS_ADULT.length];
+      const actList = customPresets.activity.length > 0 ? [...customPresets.activity, ...baseActBank] : baseActBank;
       document.getElementById("activityPresets").innerHTML = actList.map(p => {
         const lit = activeActMap[p.id];
-        return `
-          <button class="preset-btn ${lit ? "lit-activity" : ""}" onclick="toggleActivityPreset('${p.id}', event)">
-            ${lit ? `<span class="floating-time-pill">${lit.mins}m${formatAgeHint(lit.ts) ? ` · ${formatAgeHint(lit.ts)}` : ""}</span>` : ""}
-            <span class="preset-name">${p.name}</span>
-            <span class="preset-feel">${p.feel}</span>
-          </button>`;
+        return `<button class="preset-btn ${lit ? "lit-activity" : ""}" onclick="toggleActivityPreset('${p.id}', event)">${lit ? `<span class="floating-time-pill">${lit.mins}m${formatAgeHint(lit.ts) ? ` · ${formatAgeHint(lit.ts)}` : ""}</span>` : ""}<span class="preset-name">${p.name}</span><span class="preset-feel">${p.feel}</span></button>`;
       }).join("");
       document.getElementById("customActivityChips").innerHTML = getActiveEntries(state.bespokeActivityLogs).map(item =>
         `<span class="custom-chip chip-activity">${item.label} (${item.mins || 10}m${formatAgeHint(item.ts) ? ` · ${formatAgeHint(item.ts)}` : ""})<button class="chip-remove" onclick="removeBespokeActivity(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
-      // 4. Stillness & Wellbeing
       const activeStillMap = getActivePresetMap(state.illuminatedStillness);
-      const baseStillBank = kid
-        ? STILLNESS_WORD_BANKS_KID[wordBankIdx.stillness % STILLNESS_WORD_BANKS_KID.length]
-        : STILLNESS_WORD_BANKS_ADULT[wordBankIdx.stillness % STILLNESS_WORD_BANKS_ADULT.length];
+      const baseStillBank = kid ? STILLNESS_WORD_BANKS_KID[wordBankIdx.stillness % STILLNESS_WORD_BANKS_KID.length] : STILLNESS_WORD_BANKS_ADULT[wordBankIdx.stillness % STILLNESS_WORD_BANKS_ADULT.length];
       const stillBank = [...baseStillBank, ...customPresets.stillness];
-      document.getElementById("stillnessPresets").innerHTML = stillBank.map(p => {
+      const stillContainer = document.getElementById("stillnessPresets");
+      stillContainer.innerHTML = "";
+      stillBank.forEach(p => {
         const lit = activeStillMap[p.id];
-        return `
-          <button class="preset-btn ${lit ? "lit-wellbeing" : ""}" onclick="toggleStillnessPreset('${p.id}', event)">
-            ${lit ? `<span class="floating-time-pill wellbeing-pill">${lit.mins}m${formatAgeHint(lit.ts) ? ` · ${formatAgeHint(lit.ts)}` : ""}</span>` : ""}
-            <span class="preset-name">${p.name}</span>
-            <span class="preset-feel">${p.feel}</span>
-          </button>`;
-      }).join("");
+        const btn = document.createElement("button");
+        btn.className = `preset-btn ${lit ? "lit-wellbeing" : ""}`;
+        btn.innerHTML = `${lit ? `<span class="floating-time-pill wellbeing-pill">${lit.mins}m${formatAgeHint(lit.ts) ? ` · ${formatAgeHint(lit.ts)}` : ""}</span>` : ""}<span class="preset-name">${p.name}</span><span class="preset-feel">${p.feel}</span>`;
+        btn.addEventListener("click", (ev) => toggleStillnessPreset(p.id, ev));
+        attachStillnessDrag(btn, p);
+        stillContainer.appendChild(btn);
+      });
       document.getElementById("customWellbeingChips").innerHTML = getActiveEntries(state.customWellbeingLogs).map(item =>
         `<span class="custom-chip chip-wellbeing">${item.label} (${item.mins || 5}m${formatAgeHint(item.ts) ? ` · ${formatAgeHint(item.ts)}` : ""})<button class="chip-remove" onclick="removeCustomWellbeing(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
-      // 5. Daily Gratitude Bays + Optional Energy Spark
       for (let i = 0; i < 3; i++) {
         const inp = document.getElementById(`bayInput${i}`);
         const badge = document.getElementById(`bayBadge${i}`);
@@ -1835,46 +1957,28 @@
         toggleSparkClearBtn();
       }
       const sparkLbl = document.getElementById("sparkEnergyLabel");
-      if (sparkLbl) {
-        sparkLbl.textContent = kid
-          ? "Optional · What gave you happy energy today?"
-          : "Optional · What sparked energy today?";
-      }
+      if (sparkLbl) sparkLbl.textContent = kid ? "Optional · What gave you happy energy today?" : "Optional · What sparked energy today?";
 
-      // 6. Mindful Honesty Box
       document.getElementById("tier3Box").classList.toggle("visible", Boolean(state.tier3Active));
-      document.querySelectorAll(".honesty-preset-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("onclick").includes(`(${state.scrollMins})`));
-      });
+      document.querySelectorAll(".honesty-preset-btn").forEach(btn => btn.classList.toggle("active", btn.getAttribute("onclick").includes(`(${state.scrollMins})`)));
       const netScroll = Math.max(0, (state.scrollMins || 0) - (state.workDeductionMins || 0) - (state.longformOffsetMins || 0));
       let stillnessMins = 0;
       Object.values(activeStillMap).forEach(v => { stillnessMins += (v.mins || 0); });
       getActiveEntries(state.customWellbeingLogs).forEach(v => { stillnessMins += (v.mins || 0); });
-
       const fb = document.getElementById("honestyFeedback");
-      if (!state.scrollMins && !state.workDeductionMins && !state.longformOffsetMins) {
-        fb.textContent = "A calm, honest check-in—no guilt, just awareness.";
-      } else if (stillnessMins >= netScroll && stillnessMins > 0) {
-        fb.textContent = `Balanced day: ${stillnessMins}m of stillness & wellbeing meets ${netScroll}m of net screen scroll.`;
-      } else {
-        fb.textContent = `Noted ${netScroll}m of net scroll today (${stillnessMins}m stillness logged). Awareness alone is a win.`;
-      }
+      if (!state.scrollMins && !state.workDeductionMins && !state.longformOffsetMins) fb.textContent = "A calm, honest check-in—no guilt, just awareness.";
+      else if (stillnessMins >= netScroll && stillnessMins > 0) fb.textContent = `Balanced day: ${stillnessMins}m of stillness & wellbeing meets ${netScroll}m of net screen scroll.`;
+      else fb.textContent = `Noted ${netScroll}m of net scroll today (${stillnessMins}m stillness logged). Awareness alone is a win.`;
 
-      // 7. Screens Down Pledge (resets to off at midnight every night)
       const screensDownActive = isScreensDownActive(state);
       const pledgeBtn = document.getElementById("screensDownBtn");
       pledgeBtn.classList.toggle("active", screensDownActive);
-      pledgeBtn.textContent = screensDownActive
-        ? "✓ Screens Down Pledge Active"
-        : "Screens Down Pledge (Tonight)";
+      pledgeBtn.textContent = screensDownActive ? "✓ Screens Down Pledge Active" : "Screens Down Pledge (Tonight)";
     }
 
-    /* Supabase Persistence & Household Invite Sync */
     function updateSyncPill(status, label) {
-      const dot = document.getElementById("syncDot");
-      const lbl = document.getElementById("syncLabel");
-      dot.className = "sync-dot" + (status ? ` ${status}` : "");
-      lbl.textContent = label;
+      document.getElementById("syncDot").className = "sync-dot" + (status ? ` ${status}` : "");
+      document.getElementById("syncLabel").textContent = label;
     }
 
     function queueProfileSave(profileId) {
@@ -1891,39 +1995,23 @@
       if (!sbClient || !currentHousehold) return;
       try {
         const { error } = await sbClient.from("daily_logs").upsert({
-          household_id: currentHousehold.id,
-          profile_name: profileId,
-          log_date: getTodayKey(),
-          state_json: store.profiles[profileId],
-          updated_at: new Date().toISOString()
+          household_id: currentHousehold.id, profile_name: profileId, log_date: getTodayKey(),
+          state_json: store.profiles[profileId], updated_at: new Date().toISOString()
         }, { onConflict: "household_id,profile_name,log_date" });
         if (error) throw error;
         updateSyncPill("connected", "Synced");
-      } catch (err) {
-        console.warn("Supabase save error:", err);
-        updateSyncPill("", "Local Backup");
-      }
+      } catch (err) { console.warn("Supabase save error:", err); updateSyncPill("", "Local Backup"); }
     }
 
     async function loadCloudHouseholdAndLogs() {
       if (!sbClient || !currentUser) return;
       updateSyncPill("syncing", "Syncing...");
       try {
-        const { data: memberships } = await sbClient
-          .from("household_members")
-          .select("household_id")
-          .eq("user_id", currentUser.id)
-          .limit(1);
-
+        const { data: memberships } = await sbClient.from("household_members").select("household_id").eq("user_id", currentUser.id).limit(1);
         let hhId = memberships && memberships.length ? memberships[0].household_id : null;
-
         if (!hhId) {
           const inviteCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-          const { data: newHh, error: hhErr } = await sbClient
-            .from("households")
-            .insert({ name: "Our Household", invite_code: inviteCode, members_json: householdMembers })
-            .select()
-            .single();
+          const { data: newHh, error: hhErr } = await sbClient.from("households").insert({ name: "Our Household", invite_code: inviteCode, members_json: householdMembers }).select().single();
           if (hhErr) throw hhErr;
           hhId = newHh.id;
           await sbClient.from("household_members").insert({ household_id: hhId, user_id: currentUser.id, role: "owner" });
@@ -1935,65 +2023,39 @@
             householdMembers = hh.members_json;
             localStorage.setItem("fp_household_members", JSON.stringify(householdMembers));
             const homeId = localStorage.getItem("fp_default_profile");
-            if (homeId && householdMembers.some(m => m.id === homeId)) {
-              currentProfile = homeId;
-            } else if (!householdMembers.some(m => m.id === currentProfile)) {
-              currentProfile = householdMembers[0].id;
-            }
+            if (homeId && householdMembers.some(m => m.id === homeId)) currentProfile = homeId;
+            else if (!householdMembers.some(m => m.id === currentProfile)) currentProfile = householdMembers[0].id;
           }
         }
-
-        const { data: logs } = await sbClient
-          .from("daily_logs")
-          .select("*")
-          .eq("household_id", currentHousehold.id)
-          .eq("log_date", getTodayKey());
-
+        const { data: logs } = await sbClient.from("daily_logs").select("*").eq("household_id", currentHousehold.id).eq("log_date", getTodayKey());
         if (logs && logs.length) {
           logs.forEach(row => {
-            store.profiles[row.profile_name] = rollGratitudeIfNewDay(
-              { ...defaultDayState(), ...row.state_json },
-              row.profile_name
-            );
+            store.profiles[row.profile_name] = rollGratitudeIfNewDay({ ...defaultDayState(), ...row.state_json }, row.profile_name);
           });
         }
         updateSyncPill("connected", "Synced");
         renderUI();
-      } catch (err) {
-        console.warn("Cloud sync error:", err);
-        updateSyncPill("", "Local Mode");
-      }
+      } catch (err) { console.warn("Cloud sync error:", err); updateSyncPill("", "Local Mode"); }
     }
 
     async function joinHouseholdByCode(codeInput) {
       const code = (codeInput || "").trim().toUpperCase();
       if (!code || !sbClient || !currentUser) return;
       try {
-        const { data: targetHh, error } = await sbClient
-          .from("households")
-          .select("*")
-          .eq("invite_code", code)
-          .single();
-        if (error || !targetHh) {
-          alert("Invite code not found. Double-check the 6 characters and try again.");
-          return;
-        }
+        const { data: targetHh, error } = await sbClient.from("households").select("*").eq("invite_code", code).single();
+        if (error || !targetHh) { alert("Invite code not found. Double-check the 6 characters and try again."); return; }
         await sbClient.from("household_members").delete().eq("user_id", currentUser.id);
         await sbClient.from("household_members").insert({ household_id: targetHh.id, user_id: currentUser.id, role: "partner" });
         await loadCloudHouseholdAndLogs();
         openCloudModal();
-      } catch (err) {
-        alert("Could not join household: " + err.message);
-      }
+      } catch (err) { alert("Could not join household: " + err.message); }
     }
 
     async function saveHouseholdMembersCloud() {
       localStorage.setItem("fp_household_members", JSON.stringify(householdMembers));
       ensureAllMemberStates();
       renderUI();
-      if (sbClient && currentHousehold) {
-        await sbClient.from("households").update({ members_json: householdMembers }).eq("id", currentHousehold.id);
-      }
+      if (sbClient && currentHousehold) await sbClient.from("households").update({ members_json: householdMembers }).eq("id", currentHousehold.id);
     }
 
     function addHouseholdMember() {
@@ -2001,8 +2063,7 @@
       const typeSel = document.getElementById("newMemberType");
       const name = nameInp.value.trim();
       if (!name) return;
-      const id = name.replace(/\s+/g, "_") + "_" + Date.now().toString().slice(-3);
-      householdMembers.push({ id, name, type: typeSel.value });
+      householdMembers.push({ id: name.replace(/\s+/g, "_") + "_" + Date.now().toString().slice(-3), name, type: typeSel.value });
       saveHouseholdMembersCloud();
       openCloudModal();
     }
@@ -2023,12 +2084,8 @@
     function removeMember(idx) {
       if (householdMembers.length <= 1) return;
       const removed = householdMembers.splice(idx, 1)[0];
-      if (currentProfile === removed.id) {
-        currentProfile = householdMembers[0].id;
-      }
-      if (localStorage.getItem("fp_default_profile") === removed.id) {
-        localStorage.setItem("fp_default_profile", householdMembers[0].id);
-      }
+      if (currentProfile === removed.id) currentProfile = householdMembers[0].id;
+      if (localStorage.getItem("fp_default_profile") === removed.id) localStorage.setItem("fp_default_profile", householdMembers[0].id);
       saveHouseholdMembersCloud();
       openCloudModal();
     }
@@ -2037,13 +2094,8 @@
       const email = document.getElementById("cloudEmail").value.trim();
       const password = document.getElementById("cloudPass").value;
       if (!email || !password || !sbClient) return;
-      const res = mode === "signup"
-        ? await sbClient.auth.signUp({ email, password })
-        : await sbClient.auth.signInWithPassword({ email, password });
-      if (res.error) {
-        alert(res.error.message);
-        return;
-      }
+      const res = mode === "signup" ? await sbClient.auth.signUp({ email, password }) : await sbClient.auth.signInWithPassword({ email, password });
+      if (res.error) { alert(res.error.message); return; }
       currentUser = res.data.user;
       await loadCloudHouseholdAndLogs();
       openCloudModal();
@@ -2051,8 +2103,7 @@
 
     async function signOutCloud() {
       if (sbClient) await sbClient.auth.signOut();
-      currentUser = null;
-      currentHousehold = null;
+      currentUser = null; currentHousehold = null;
       updateSyncPill("", "Local Mode");
       openCloudModal();
     }
@@ -2075,66 +2126,35 @@
           </div>
           <div class="custom-row" style="margin-top:6px;">
             <input type="text" id="newMemberName" class="input-field" placeholder="Add family member..." />
-            <select id="newMemberType" class="type-select">
-              <option value="adult">Adult</option>
-              <option value="kid">Kid</option>
-            </select>
+            <select id="newMemberType" class="type-select"><option value="adult">Adult</option><option value="kid">Kid</option></select>
             <button class="btn-primary" onclick="addHouseholdMember()">Add</button>
           </div>
         </div>`;
 
       if (!currentUser) {
-        body.innerHTML = `
-          ${membersHtml}
-          <div class="cloud-card">
-            <div class="cloud-label">Sign In to Sync Across Phones</div>
-            <input type="email" id="cloudEmail" class="input-field" placeholder="Email address" />
-            <input type="password" id="cloudPass" class="input-field" placeholder="Password (6+ chars)" />
-            <div class="custom-row">
-              <button class="btn-primary" style="flex:1;" onclick="handleCloudAuth('signin')">Sign In</button>
-              <button class="btn-secondary" style="flex:1;" onclick="handleCloudAuth('signup')">Create Account</button>
-            </div>
-          </div>`;
+        body.innerHTML = `${membersHtml}<div class="cloud-card"><div class="cloud-label">Sign In to Sync Across Phones</div><input type="email" id="cloudEmail" class="input-field" placeholder="Email address" /><input type="password" id="cloudPass" class="input-field" placeholder="Password (6+ chars)" /><div class="custom-row"><button class="btn-primary" style="flex:1;" onclick="handleCloudAuth('signin')">Sign In</button><button class="btn-secondary" style="flex:1;" onclick="handleCloudAuth('signup')">Create Account</button></div></div>`;
       } else {
         const code = currentHousehold ? currentHousehold.invite_code : "------";
-        body.innerHTML = `
-          ${membersHtml}
-          <div class="cloud-card">
-            <div class="cloud-label">Connected Account &amp; Partner Invite Code</div>
-            <div style="font-size:0.82rem;color:var(--text-muted);">Signed in as <strong>${currentUser.email}</strong></div>
-            <div class="invite-badge">${code}</div>
-            <div class="custom-row" style="margin-top:4px;">
-              <input type="text" id="partnerJoinCodeInput" class="input-field" placeholder="Enter partner invite code" maxlength="8" />
-              <button class="btn-primary" onclick="joinHouseholdByCode(document.getElementById('partnerJoinCodeInput').value)">Join</button>
-            </div>
-            <button class="btn-secondary" onclick="signOutCloud()">Sign Out</button>
-          </div>`;
+        body.innerHTML = `${membersHtml}<div class="cloud-card"><div class="cloud-label">Connected Account & Partner Invite Code</div><div style="font-size:0.82rem;color:var(--text-muted);">Signed in as <strong>${currentUser.email}</strong></div><div class="invite-badge">${code}</div><div class="custom-row" style="margin-top:4px;"><input type="text" id="partnerJoinCodeInput" class="input-field" placeholder="Enter partner invite code" maxlength="8" /><button class="btn-primary" onclick="joinHouseholdByCode(document.getElementById('partnerJoinCodeInput').value)">Join</button></div><button class="btn-secondary" onclick="signOutCloud()">Sign Out</button></div>`;
       }
       document.getElementById("cloudModal").classList.add("open");
     }
 
-    function closeCloudModal() {
-      document.getElementById("cloudModal").classList.remove("open");
-    }
+    function closeCloudModal() { document.getElementById("cloudModal").classList.remove("open"); }
 
     document.addEventListener("DOMContentLoaded", async () => {
       applyAutoRotationOnEntry(currentProfile);
       renderUI();
-
-      // Auto-show Yesterday's Daily Gratitude Echo on the first open of each new day
       const todayKey = getTodayKey();
       const lastEchoDate = localStorage.getItem(`fp_last_echo_${currentProfile}`);
       if (lastEchoDate !== todayKey) {
         const recap = getState().morningRecap || [];
         if (recap.length > 0) {
-          document.getElementById("morningRecapList").innerHTML = recap
-            .map(item => `<li><span class="echo-popup-dot"></span><span>${item}</span></li>`)
-            .join("");
+          document.getElementById("morningRecapList").innerHTML = recap.map(item => `<li><span class="echo-popup-dot"></span><span>${item}</span></li>`).join("");
           document.getElementById("echoPopupBackdrop").classList.remove("hidden");
         }
         localStorage.setItem(`fp_last_echo_${currentProfile}`, todayKey);
       }
-
       requestAnimationFrame(renderLoop);
       if (sbClient) {
         const { data } = await sbClient.auth.getSession();
