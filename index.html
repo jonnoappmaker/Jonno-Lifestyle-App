@@ -625,7 +625,8 @@
     function formatAgeHint(ts) {
       if (typeof ts !== "number") return "";
       const mins = Math.floor((Date.now() - ts) / 60000);
-      if (mins < 60) return "";
+      if (mins < 1) return "just now";
+      if (mins < 60) return `${mins}m ago`;
       const hrs = Math.floor(mins / 60);
       return `${hrs}h ago`;
     }
@@ -683,10 +684,10 @@
     let activeFlights = [];
 
     const PILLAR_FLIGHT_META = {
-      nutrition: { rgb: [42, 168, 112], qx: -0.18, qy: -0.16 },
-      activity:  { rgb: [242, 122, 38], qx:  0.18, qy: -0.16 },
-      sleep:     { rgb: [74, 102, 212], qx: -0.18, qy:  0.16 },
-      wellbeing: { rgb: [214, 88, 148], qx:  0.18, qy:  0.16 }
+      nutrition: { rgb: [42, 168, 112], qx: -0.26, qy: -0.24 },
+      activity:  { rgb: [242, 122, 38], qx:  0.26, qy: -0.24 },
+      sleep:     { rgb: [74, 102, 212], qx: -0.26, qy:  0.24 },
+      wellbeing: { rgb: [214, 88, 148], qx:  0.26, qy:  0.24 }
     };
 
     function resizeFlightCanvas() {
@@ -732,7 +733,7 @@
         targetY,
         rgb: meta.rgb,
         born: performance.now(),
-        hoverMs: 360,
+        hoverMs: 380,
         driftMs: 1350
       });
     }
@@ -753,28 +754,37 @@
           const easeBloom = 1 - Math.pow(1 - p, 2);
           x = f.startX;
           y = f.startY - p * 8;
-          radius = 36 + easeBloom * 46;
-          alpha = 0.25 + easeBloom * 0.42;
+          radius = 44 + easeBloom * 46;
+          alpha = 0.28 + easeBloom * 0.48;
         } else {
           const p = Math.min(1, (elapsed - f.hoverMs) / f.driftMs);
           const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
           const arcOffset = Math.sin(p * Math.PI) * 26;
           x = f.startX + (f.targetX - f.startX) * ease + (f.startX > f.targetX ? arcOffset : -arcOffset);
           y = (f.startY - 8) + (f.targetY - (f.startY - 8)) * ease;
-          radius = 82 - p * 26;
-          alpha = p > 0.72 ? 0.67 * (1 - (p - 0.72) / 0.28) : 0.67;
+          radius = 90 - p * 26;
+          alpha = p > 0.72 ? 0.76 * (1 - (p - 0.72) / 0.28) : 0.76;
         }
 
-        // 1. Miniature mirror of all four pillars' current status
+        // 1. Soft pearlescent base underneath so the 4 colours stay crisp and luminous
+        const baseGrad = flightCtx.createRadialGradient(x, y, 0, x, y, radius * 0.9);
+        baseGrad.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.55).toFixed(3)})`);
+        baseGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        flightCtx.fillStyle = baseGrad;
+        flightCtx.beginPath();
+        flightCtx.arc(x, y, radius * 0.9, 0, Math.PI * 2);
+        flightCtx.fill();
+
+        // 2. Miniature mirror of all four pillars' current status (boosted pillar gets gentle emphasis)
         Object.entries(PILLAR_FLIGHT_META).forEach(([key, meta]) => {
           const [mr, mg, mb] = meta.rgb;
           const isBoosted = (mr === f.rgb[0] && mg === f.rgb[1] && mb === f.rgb[2]);
           const intensity = smoothIntensities[key] || 0.05;
 
-          const ox = x + (meta.qx * radius * 0.85);
-          const oy = y + (meta.qy * radius * 0.85);
-          const miniRadius = radius * (isBoosted ? 0.78 : (0.34 + intensity * 0.34));
-          const miniAlpha = alpha * (isBoosted ? 0.62 : (0.14 + intensity * 0.32));
+          const ox = x + (meta.qx * radius * 0.95);
+          const oy = y + (meta.qy * radius * 0.95);
+          const miniRadius = radius * (isBoosted ? 0.72 : (0.38 + intensity * 0.32));
+          const miniAlpha = alpha * (isBoosted ? 0.82 : (0.28 + intensity * 0.48));
 
           const mGrad = flightCtx.createRadialGradient(ox, oy, 0, ox, oy, miniRadius);
           mGrad.addColorStop(0, `rgba(${mr}, ${mg}, ${mb}, ${miniAlpha.toFixed(3)})`);
@@ -786,18 +796,6 @@
           flightCtx.arc(ox, oy, miniRadius, 0, Math.PI * 2);
           flightCtx.fill();
         });
-
-        // 2. Primary boosted pillar halo on top for clear emphasis
-        const [r, g, b] = f.rgb;
-        const grad = flightCtx.createRadialGradient(x, y, 0, x, y, radius);
-        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.88).toFixed(3)})`);
-        grad.addColorStop(0.50, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.38).toFixed(3)})`);
-        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-
-        flightCtx.fillStyle = grad;
-        flightCtx.beginPath();
-        flightCtx.arc(x, y, radius, 0, Math.PI * 2);
-        flightCtx.fill();
       });
     }
 
@@ -820,7 +818,7 @@
         gratitudeLit: [false, false, false],
         morningRecap: ["Evening tea without phones on the sofa", "Girls helping measure dinner"],
         screensDownTonight: false,
-        screensDownTs: 0,
+        screensDownDate: "",
         carriedSleepGlow: false,
         scrollMins: 0,
         workDeductionMins: 0,
@@ -851,6 +849,10 @@
     function getState() {
       ensureAllMemberStates();
       return store.profiles[currentProfile];
+    }
+
+    function isScreensDownActive(state) {
+      return Boolean(state.screensDownTonight) && state.screensDownDate === getTodayKey();
     }
 
     function isKidProfile(profileId = currentProfile) {
@@ -1043,14 +1045,14 @@
 
     function toggleScreensDown(ev) {
       const st = getState();
-      const active = Boolean(st.screensDownTonight) && (!st.screensDownTs || isWithin24h(st.screensDownTs));
+      const active = isScreensDownActive(st);
       if (!active) {
         st.screensDownTonight = true;
-        st.screensDownTs = Date.now();
+        st.screensDownDate = getTodayKey();
         spawnFloatingGlow(ev, "sleep");
       } else {
         st.screensDownTonight = false;
-        st.screensDownTs = 0;
+        st.screensDownDate = "";
       }
       queueProfileSave(currentProfile);
       renderUI();
@@ -1261,7 +1263,7 @@
       if (!isPreviewingTomorrow) {
         savedSnapshot = JSON.parse(JSON.stringify(st));
         const tonightEntries = st.gratitudeBays.filter(b => b && b.trim().length > 0);
-        const carrySleep = st.screensDownTonight;
+        const carrySleep = isScreensDownActive(st);
         const fresh = defaultDayState();
         fresh.carriedSleepGlow = carrySleep;
         fresh.tier3Active = st.tier3Active;
@@ -1290,7 +1292,7 @@
       document.getElementById("echoPopupBackdrop").classList.add("hidden");
     }
 
-    /* Visualizer Math (Rolling 24-Hour Window) */
+    /* Visualizer Math (Rolling 24-Hour Window; Pledge Resets at Midnight) */
     function computePillarIntensities(state) {
       const BASE_FLOOR = 0.05;
 
@@ -1313,7 +1315,7 @@
       const activity = physScore === 0 ? BASE_FLOOR : Math.min(1, BASE_FLOOR + physScore);
 
       const sleepCount = getActiveEntries(state.sleepMorning).length + getActiveEntries(state.customSleepLogs).length;
-      const screensDownActive = Boolean(state.screensDownTonight) && (!state.screensDownTs || isWithin24h(state.screensDownTs));
+      const screensDownActive = isScreensDownActive(state);
       const sleepProgress =
         (state.carriedSleepGlow ? 0.45 : 0) +
         (sleepCount > 0 ? Math.min(0.65, sleepCount * 0.28) : 0) +
@@ -1443,7 +1445,7 @@
       document.getElementById("sleepMorningPills").innerHTML = sleepHtml;
 
       document.getElementById("customSleepChips").innerHTML = getActiveEntries(state.customSleepLogs).map(item =>
-        `<span class="custom-chip chip-sleep">${item.label}<button class="chip-remove" onclick="removeCustomSleep(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
+        `<span class="custom-chip chip-sleep">${item.label}${formatAgeHint(item.ts) ? ` (${formatAgeHint(item.ts)})` : ""}<button class="chip-remove" onclick="removeCustomSleep(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
       // 2. Nutrition
@@ -1456,7 +1458,7 @@
         return `<button class="action-pill ${entry ? "done-nutrition" : ""}" onclick="toggleNutrition('${p.replace(/'/g, "\\'")}', event)">${entry ? "✓" : "+"} ${p}${age ? ` <span style="font-size:0.7rem;opacity:0.7;">(${age})</span>` : ""}</button>`;
       }).join("");
       document.getElementById("customNutritionChips").innerHTML = getActiveEntries(state.customNutritionLogs).map(item =>
-        `<span class="custom-chip chip-nutrition">${item.label}<button class="chip-remove" onclick="removeCustomNutrition(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
+        `<span class="custom-chip chip-nutrition">${item.label}${formatAgeHint(item.ts) ? ` (${formatAgeHint(item.ts)})` : ""}<button class="chip-remove" onclick="removeCustomNutrition(${item.ts}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
       // 3. Movement & Outdoors
@@ -1472,7 +1474,7 @@
           </button>`;
       }).join("");
       document.getElementById("customActivityChips").innerHTML = getActiveEntries(state.bespokeActivityLogs).map(item =>
-        `<span class="custom-chip chip-activity">${item.label} (${item.mins || 10}m)<button class="chip-remove" onclick="removeBespokeActivity(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
+        `<span class="custom-chip chip-activity">${item.label} (${item.mins || 10}m${formatAgeHint(item.ts) ? ` · ${formatAgeHint(item.ts)}` : ""})<button class="chip-remove" onclick="removeBespokeActivity(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
       // 4. Stillness & Wellbeing
@@ -1491,7 +1493,7 @@
           </button>`;
       }).join("");
       document.getElementById("customWellbeingChips").innerHTML = getActiveEntries(state.customWellbeingLogs).map(item =>
-        `<span class="custom-chip chip-wellbeing">${item.label} (${item.mins || 5}m)<button class="chip-remove" onclick="removeCustomWellbeing(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
+        `<span class="custom-chip chip-wellbeing">${item.label} (${item.mins || 5}m${formatAgeHint(item.ts) ? ` · ${formatAgeHint(item.ts)}` : ""})<button class="chip-remove" onclick="removeCustomWellbeing(${item.ts || 0}, '${item.label.replace(/'/g, "\\'")}')">×</button></span>`
       ).join("");
 
       // 5. Daily Gratitude Bays
@@ -1524,12 +1526,12 @@
         fb.textContent = `Noted ${netScroll}m of net scroll today (${stillnessMins}m stillness logged). Awareness alone is a win.`;
       }
 
-      // 7. Screens Down Pledge
-      const screensDownActive = Boolean(state.screensDownTonight) && (!state.screensDownTs || isWithin24h(state.screensDownTs));
+      // 7. Screens Down Pledge (resets to off at midnight every night)
+      const screensDownActive = isScreensDownActive(state);
       const pledgeBtn = document.getElementById("screensDownBtn");
       pledgeBtn.classList.toggle("active", screensDownActive);
       pledgeBtn.textContent = screensDownActive
-        ? "✓ Screens Down Pledge Active (Rolling 24h)"
+        ? "✓ Screens Down Pledge Active"
         : "Screens Down Pledge (Tonight)";
     }
 
