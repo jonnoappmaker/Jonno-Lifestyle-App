@@ -1465,8 +1465,8 @@
       document.getElementById("activityPresets").innerHTML = actList.map(p => {
         const lit = activeActMap[p.id];
         return `
-          ${lit ? `<span class="floating-time-pill">${lit.mins}m${formatAgeHint(lit.ts) ? ` · ${formatAgeHint(lit.ts)}` : ""}</span>` : ""}
-            ${lit ? `<span class="floating-time-pill">${lit.mins}m</span>` : ""}
+          <button class="preset-btn ${lit ? "lit-activity" : ""}" onclick="toggleActivityPreset('${p.id}', event)">
+            ${lit ? `<span class="floating-time-pill">${lit.mins}m${formatAgeHint(lit.ts) ? ` · ${formatAgeHint(lit.ts)}` : ""}</span>` : ""}
             <span class="preset-name">${p.name}</span>
             <span class="preset-feel">${p.feel}</span>
           </button>`;
@@ -1780,6 +1780,8 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       renderUI();
+
+      // Auto-show Yesterday's Daily Gratitude Echo on the first open of each new day
       const todayKey = getTodayKey();
       const lastEchoDate = localStorage.getItem(`fp_last_echo_${currentProfile}`);
       if (lastEchoDate !== todayKey) {
@@ -1792,6 +1794,7 @@
         }
         localStorage.setItem(`fp_last_echo_${currentProfile}`, todayKey);
       }
+
       requestAnimationFrame(renderLoop);
       if (sbClient) {
         const { data } = await sbClient.auth.getSession();
